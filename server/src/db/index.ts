@@ -51,7 +51,7 @@ function getPoolConfig(): pg.PoolConfig {
 
 export const pool = new Pool(getPoolConfig());
 
-pool.on('error', (err) => {
+pool.on('error', (err: any) => {
   console.error('[DB ERROR] Unexpected error on idle client:', err);
 });
 
