@@ -18,13 +18,22 @@ export async function apiFetch<T = any>(
   const url = `${API_BASE}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
   
   let res: Response;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+
   try {
     res = await fetch(url, {
       headers: authHeaders,
+      signal: options.signal || controller.signal,
       ...rest,
     });
   } catch (err: any) {
+    if (err.name === "AbortError") {
+      throw new Error("Request timed out (10s). The backend server may be waking up or unreachable.");
+    }
     throw new Error(`Network error connecting to backend: ${err.message}`);
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   let data: any = {};

@@ -2,86 +2,116 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
-
-const LANGUAGES = [
-  { code: "en", name: "English", native: "English" },
-  { code: "sw", name: "Swahili", native: "Kiswahili" },
-];
 
 export default function SplashPage() {
   const router = useRouter();
-  const [selected, setSelected] = useState("en");
+  const [lang, setLang] = useState<"en" | "sw">("en");
 
   return (
-    <div className="min-h-dvh bg-white flex flex-col relative overflow-hidden">
-      {/* Hero image */}
-      <div className="relative w-full h-[55vh] md:h-[50vh] overflow-hidden">
+    <div className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between bg-emerald-950 text-white select-none">
+      {/* High-definition cinematic background image */}
+      <div className="absolute inset-0 z-0">
         <img
-          src="/assets/welcome_farmer.png"
-          alt="Kenyan farmer in a lush green field"
-          className="w-full h-full object-cover object-top"
+          src="/assets/agrigenius_hero.jpg"
+          alt="AgriGenius Kenyan highland agriculture"
+          className="w-full h-full object-cover object-center filter saturate-[1.15] contrast-[1.05]"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-white" />
+        {/* Multilayered rich photographic gradient overlays */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/40" />
+        <div className="absolute inset-0 bg-radial-gradient from-transparent via-emerald-950/20 to-black/60 pointer-events-none" />
       </div>
 
-      {/* Content */}
-      <div className="flex-1 px-6 -mt-4 z-10 flex flex-col justify-between">
-        <div>
-          <div className="text-center mb-8">
-            <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              Grow smarter<br />
-              with <span className="text-forest-800">AI.</span>
-            </h1>
-            <p className="text-slate-500 text-sm mt-3 px-4 leading-relaxed max-w-md mx-auto">
-              Join Kenya&apos;s leading platform for precision farming, crop diagnostics, and direct market access.
-            </p>
-          </div>
-
-          {/* Language selector */}
-          <div className="max-w-sm mx-auto">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center mb-3">
-              Select your language
-            </p>
-            <div className="space-y-2">
-              {LANGUAGES.map((lang) => (
-                <button
-                  key={lang.code}
-                  onClick={() => setSelected(lang.code)}
-                  className={`w-full p-3.5 rounded-2xl border-2 transition-all flex items-center justify-between active:scale-[0.99] ${
-                    selected === lang.code
-                      ? "border-forest-800 bg-forest-50/50 shadow-sm"
-                      : "border-slate-100 bg-white hover:border-slate-200"
-                  }`}
-                >
-                  <span className="font-semibold text-slate-900 text-sm">
-                    {lang.name}
-                  </span>
-                  <span className="text-xs text-slate-400">{lang.native}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+      {/* Top Bar with brand tag & language toggle */}
+      <header className="relative z-10 pt-12 px-6 flex items-center justify-between">
+        {/* Sleek Floating Pill Badge */}
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/40 backdrop-blur-xl border border-white/15 shadow-lg">
+          <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="text-[11px] font-extrabold tracking-wider uppercase text-emerald-300">
+            AgriGenius Kenya
+          </span>
         </div>
 
-        {/* Actions */}
-        <div className="pb-8 pt-6 space-y-3 max-w-sm mx-auto w-full">
+        {/* Minimalist Language Switcher */}
+        <button
+          onClick={() => setLang(lang === "en" ? "sw" : "en")}
+          className="px-3.5 py-1.5 rounded-full bg-black/40 backdrop-blur-xl border border-white/15 text-xs font-bold text-white hover:bg-black/60 transition-all flex items-center gap-1.5"
+          title="Switch language"
+        >
+          <span>{lang === "en" ? "🇰🇪 Kiswahili" : "🇬🇧 English"}</span>
+        </button>
+      </header>
+
+      {/* Center Spacer / Visual breath */}
+      <div className="flex-1" />
+
+      {/* Bottom Content Area */}
+      <div className="relative z-10 px-6 pb-10 max-w-md mx-auto w-full flex flex-col">
+        {/* Mini kicker pill */}
+        <div className="inline-flex items-center gap-2 mb-4 w-fit px-3 py-1 rounded-full bg-emerald-900/60 backdrop-blur-md border border-emerald-500/30">
+          <span className="text-xs">🌱</span>
+          <span className="text-[11px] font-bold tracking-widest uppercase text-emerald-200">
+            {lang === "en" ? "Next-Gen Smart Farming" : "Kilimo Bora Chenye Akili Bandia"}
+          </span>
+        </div>
+
+        {/* Editorial Punchy Headline */}
+        <h1 className="text-4xl sm:text-5xl font-black tracking-tight uppercase leading-[0.95] text-white drop-shadow-md mb-4">
+          {lang === "en" ? (
+            <>
+              FARM BEYOND <br />
+              <span className="text-emerald-400">THE LIMITS.</span>
+            </>
+          ) : (
+            <>
+              LIMA KWA <br />
+              <span className="text-emerald-400">UFANISI ZAIDI.</span>
+            </>
+          )}
+        </h1>
+
+        {/* Clean subtitle */}
+        <p className="text-white/80 text-[14px] leading-relaxed font-normal mb-8 max-w-sm drop-shadow-sm">
+          {lang === "en"
+            ? "Connect with verified buyers, diagnose crop diseases instantly with on-device AI, and access live market prices."
+            : "Ungana na wanunuzi walioidhinishwa, tambua magonjwa ya mimea kwa AI, na upate bei halisi za soko kila siku."}
+        </p>
+
+        {/* Action Buttons styled like the user reference */}
+        <div className="space-y-3">
+          {/* Primary Action Button (White Pill) */}
           <button
             onClick={() => router.push("/signup")}
-            className="w-full bg-forest-800 text-white py-4 rounded-2xl font-bold text-[15px] shadow-lg shadow-emerald-950/20 hover:bg-forest-900 active:scale-[0.99] transition-all"
+            className="w-full bg-white text-slate-900 hover:bg-slate-100 active:scale-[0.98] py-4 rounded-full font-extrabold text-[15px] shadow-2xl transition-all flex items-center justify-center gap-2"
           >
-            Get Started
-          </button>
-          <div className="text-center text-xs text-slate-500">
-            Already have an account?{" "}
-            <button
-              onClick={() => router.push("/login")}
-              className="font-bold text-forest-800 hover:underline"
+            <span>{lang === "en" ? "Get Started" : "Anza Sasa"}</span>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              Sign In
-            </button>
-          </div>
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </button>
+
+          {/* Secondary Action Button (Frosted Glass Pill) */}
+          <button
+            onClick={() => router.push("/login")}
+            className="w-full bg-white/10 hover:bg-white/20 active:scale-[0.98] backdrop-blur-xl border border-white/20 text-white py-4 rounded-full font-bold text-[15px] shadow-lg transition-all flex items-center justify-center"
+          >
+            <span>{lang === "en" ? "Sign In to Account" : "Ingia kwenye Akaunti"}</span>
+          </button>
         </div>
+
+        {/* Minimal Footer Note */}
+        <p className="text-center text-[11px] text-white/50 mt-6 tracking-wide">
+          AgriGenius Kenya • 100% Real Market Data & On-Device AI
+        </p>
       </div>
     </div>
   );
