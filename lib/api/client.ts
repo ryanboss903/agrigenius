@@ -1,4 +1,25 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "/api";
+function getApiBase(): string {
+  const envUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (!envUrl) {
+    return "/api";
+  }
+  const trimmed = envUrl.trim().replace(/\/+$/, "");
+  if (trimmed.endsWith("/api")) {
+    return trimmed;
+  }
+  return `${trimmed}/api`;
+}
+
+export function buildApiUrl(endpoint: string): string {
+  const base = getApiBase();
+  let path = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+  if (base.endsWith("/api") && path.startsWith("/api/")) {
+    path = path.slice(4);
+  }
+  return `${base}${path}`;
+}
+
+const API_BASE = getApiBase();
 
 interface FetchOptions extends RequestInit {
   token?: string;
@@ -15,7 +36,7 @@ export async function apiFetch<T = any>(
     ...(headers as Record<string, string>),
   };
 
-  const url = `${API_BASE}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+  const url = buildApiUrl(endpoint);
   
   let res: Response;
   const controller = new AbortController();
@@ -104,7 +125,7 @@ export const api = {
       apiFetch("/scans/upload", { method: "POST", body: JSON.stringify(body), token }),
 
     uploadFormData: async (formData: FormData, token: string) => {
-      const url = `${API_BASE}/scans/upload`;
+      const url = buildApiUrl("/scans/upload");
       const res = await fetch(url, {
         method: "POST",
         headers: {

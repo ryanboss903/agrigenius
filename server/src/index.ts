@@ -27,15 +27,30 @@ app.use(
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
-// Routes
+// Routes mounted on both /api and root paths for maximum compatibility
 app.use('/api', healthRoutes);
+app.use('/health', healthRoutes);
+
 app.use('/api/auth', authRoutes);
+app.use('/auth', authRoutes);
+
 app.use('/api/users', usersRoutes);
+app.use('/users', usersRoutes);
+
 app.use('/api/farms', farmsRoutes);
+app.use('/farms', farmsRoutes);
+
 app.use('/api/scans', scansRoutes);
+app.use('/scans', scansRoutes);
+
 app.use('/api/weather', weatherRoutes);
+app.use('/weather', weatherRoutes);
+
 app.use('/api/market-prices', marketPricesRoutes);
+app.use('/market-prices', marketPricesRoutes);
+
 app.use('/api/listings', listingsRoutes);
+app.use('/listings', listingsRoutes);
 
 // Root fallback route
 app.get('/', (req, res) => {

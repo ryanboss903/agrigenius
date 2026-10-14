@@ -4,11 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { useThemeLanguage } from "@/lib/context/ThemeLanguageContext";
+import InstagramHeader from "@/components/navigation/InstagramHeader";
 import { normalizeKenyaPhone, extractKenyaLocalDigits } from "@/lib/utils/phone";
 
 export default function SignupPage() {
   const router = useRouter();
   const { signup } = useAuth();
+  const { t, language } = useThemeLanguage();
   const [role, setRole] = useState<"farmer" | "buyer">("farmer");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -24,13 +27,21 @@ export default function SignupPage() {
 
     const fullPhoneNumber = normalizeKenyaPhone(phone);
     if (!fullPhoneNumber || fullPhoneNumber.length < 12) {
-      setError("Please enter a valid 9-digit Kenya mobile number (e.g. 712 345 678).");
+      setError(
+        language === "en"
+          ? "Please enter a valid 9-digit Kenya mobile number (e.g. 712 345 678)."
+          : "Tafadhali weka nambari halali ya simu ya Kenya (mfano 712 345 678)."
+      );
       setLoading(false);
       return;
     }
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters long.");
+      setError(
+        language === "en"
+          ? "Password must be at least 6 characters long."
+          : "Nenosiri lazima liwe na angalau herufi 6."
+      );
       setLoading(false);
       return;
     }
@@ -50,83 +61,71 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-slate-900 flex flex-col justify-between relative overflow-hidden">
+    <div className="min-h-dvh bg-slate-950 flex flex-col justify-between relative overflow-hidden transition-colors duration-200">
       {/* Top Photographic Header */}
-      <div className="relative w-full h-48 sm:h-56 overflow-hidden">
+      <div className="relative w-full h-44 sm:h-52 overflow-hidden">
         <img
           src="/assets/agrigenius_header.jpg"
           alt="AgriGenius Kenyan Farmland"
-          className="w-full h-full object-cover object-center filter brightness-[0.85] contrast-[1.1]"
+          className="w-full h-full object-cover object-center filter brightness-[0.78] contrast-[1.1]"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/85" />
 
-        {/* Back navigation button */}
-        <button
-          onClick={() => router.push("/splash")}
-          className="absolute top-10 left-5 w-10 h-10 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:bg-black/60 transition-all z-20"
-          title="Back to Welcome"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
-
-        {/* Brand badge */}
-        <div className="absolute inset-0 flex items-center justify-center z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/40 backdrop-blur-xl border border-white/20 shadow-xl">
-            <span className="text-emerald-400 text-sm">🌱</span>
-            <span className="text-white font-extrabold text-sm tracking-wide">AgriGenius</span>
-          </div>
+        {/* Top Instagram-Style Navbar */}
+        <div className="absolute top-0 left-0 right-0 z-20 pt-1 sm:pt-2">
+          <InstagramHeader variant="hero" />
         </div>
       </div>
 
       {/* Main Card Sheet with generous rounded top */}
-      <div className="flex-1 -mt-8 relative z-20 bg-white rounded-t-[32px] px-6 sm:px-8 pt-7 pb-10 flex flex-col justify-between shadow-2xl">
+      <div className="flex-1 -mt-8 relative z-20 bg-white dark:bg-slate-900 rounded-t-[32px] px-6 sm:px-8 pt-7 pb-10 flex flex-col justify-between shadow-2xl border-t border-slate-100 dark:border-slate-800 transition-colors duration-200">
         <div className="max-w-sm mx-auto w-full">
           {/* Header titles */}
           <div className="text-center mb-6">
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Create an Account
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-display">
+              {language === "en" ? "Create an Account" : "Fungua Akaunti"}
             </h1>
-            <p className="text-slate-500 text-xs sm:text-sm mt-1 leading-relaxed">
-              Join Kenya&apos;s digital farm network for instant AI crop care and market access.
+            <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-1 leading-relaxed">
+              {language === "en"
+                ? "Join Kenya's digital farm network for instant AI crop care and market access."
+                : "Jiunge na mtandao wa kilimo wa Kenya kwa matibabu ya AI ya mazao na masoko ya moja kwa moja."}
             </p>
           </div>
 
           {/* Role Segmented Controller */}
           <div className="mb-5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 pl-1">
-              I want to register as
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 pl-1">
+              {language === "en" ? "I want to register as" : "Ninajiandikisha kama"}
             </label>
-            <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+            <div className="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl">
               <button
                 type="button"
                 onClick={() => setRole("farmer")}
-                className={`py-3 px-4 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 ${
+                className={`py-3 px-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 ${
                   role === "farmer"
-                    ? "bg-[#24523B] text-white shadow-md shadow-emerald-950/20"
-                    : "text-slate-600 hover:text-slate-900 bg-transparent"
+                    ? "bg-[#134e36] dark:bg-emerald-600 text-white shadow-md"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-transparent"
                 }`}
               >
-                <span>🌾 Farmer / Producer</span>
+                <span>🌾 {language === "en" ? "Farmer" : "Mkulima"}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setRole("buyer")}
-                className={`py-3 px-4 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 ${
+                className={`py-3 px-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 ${
                   role === "buyer"
-                    ? "bg-[#24523B] text-white shadow-md shadow-emerald-950/20"
-                    : "text-slate-600 hover:text-slate-900 bg-transparent"
+                    ? "bg-[#134e36] dark:bg-emerald-600 text-white shadow-md"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-transparent"
                 }`}
               >
-                <span>🏢 Wholesale Buyer</span>
+                <span>🏢 {language === "en" ? "Buyer / Miller" : "Mnunuzi"}</span>
               </button>
             </div>
           </div>
 
           {/* Error message */}
           {error && (
-            <div className="mb-4 p-3.5 bg-red-50 border border-red-200/80 rounded-2xl flex items-start gap-3 text-red-700 text-xs animate-shake">
+            <div className="mb-4 p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200/80 dark:border-red-900/60 rounded-2xl flex items-start gap-3 text-red-700 dark:text-red-300 text-xs">
               <svg className="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <circle cx="12" cy="12" r="10" />
                 <line x1="12" y1="8" x2="12" y2="12" />
@@ -140,35 +139,35 @@ export default function SignupPage() {
           <form onSubmit={handleSubmit} className="space-y-3.5">
             {/* Full Name */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 pl-1">
-                Full Name
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5 pl-1">
+                {language === "en" ? "Full Name" : "Jina Kamili"}
               </label>
               <input
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Samuel Kipchumba"
-                className="w-full bg-slate-100/90 border border-transparent focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 rounded-2xl px-4 py-3.5 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
+                className="w-full bg-slate-100/90 dark:bg-slate-800/90 border border-transparent focus:border-emerald-600 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/20 rounded-2xl px-4 py-3.5 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-all"
                 autoComplete="name"
               />
             </div>
 
             {/* Phone Number */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 pl-1">
-                Phone Number (Kenya)
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5 pl-1">
+                {language === "en" ? "Phone Number (Kenya)" : "Nambari ya Simu (Kenya)"}
               </label>
-              <div className="flex rounded-2xl bg-slate-100/90 border border-transparent focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all overflow-hidden">
-                <div className="px-3.5 py-3.5 bg-slate-200/60 text-slate-700 font-bold text-xs flex items-center gap-1.5 select-none shrink-0 border-r border-slate-200">
+              <div className="flex rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-transparent focus-within:border-emerald-600 focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all overflow-hidden">
+                <div className="px-3.5 py-3.5 bg-slate-200/60 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center gap-1.5 select-none shrink-0 border-r border-slate-200 dark:border-slate-700">
                   <span>🇰🇪</span>
-                  <span className="font-mono text-slate-900">+254</span>
+                  <span className="font-mono text-slate-900 dark:text-white">+254</span>
                 </div>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(extractKenyaLocalDigits(e.target.value))}
                   placeholder="712 345 678"
-                  className="w-full bg-transparent px-4 py-3.5 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                  className="w-full bg-transparent px-4 py-3.5 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
                   autoComplete="tel"
                   required
                 />
@@ -177,23 +176,23 @@ export default function SignupPage() {
 
             {/* Password */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 pl-1">
-                Password (min 6 characters)
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5 pl-1">
+                {language === "en" ? "Password (min 6 characters)" : "Nenosiri (herufi 6 au zaidi)"}
               </label>
-              <div className="relative flex items-center rounded-2xl bg-slate-100/90 border border-transparent focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
+              <div className="relative flex items-center rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-transparent focus-within:border-emerald-600 focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full bg-transparent px-4 py-3.5 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none pr-10"
+                  className="w-full bg-transparent px-4 py-3.5 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none pr-10"
                   autoComplete="new-password"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 p-1"
+                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1"
                 >
                   {showPassword ? (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -215,15 +214,15 @@ export default function SignupPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#24523B] hover:bg-[#1B3F2D] active:scale-[0.98] text-white py-4 rounded-full font-extrabold text-[15px] shadow-lg shadow-emerald-950/20 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                className="w-full bg-[#134e36] hover:bg-[#0f3e2b] dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-[0.98] text-white py-4 rounded-full font-extrabold text-[15px] shadow-lg shadow-emerald-950/20 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {loading ? (
                   <>
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Creating Account...</span>
+                    <span>{language === "en" ? "Creating Account..." : "Inafungua Akaunti..."}</span>
                   </>
                 ) : (
-                  <span>Create Account</span>
+                  <span>{t("signup")}</span>
                 )}
               </button>
             </div>
@@ -232,10 +231,10 @@ export default function SignupPage() {
 
         {/* Bottom Switcher */}
         <div className="text-center pt-5 max-w-sm mx-auto w-full">
-          <p className="text-xs text-slate-500 font-medium">
-            Already registered?{" "}
-            <Link href="/login" className="font-extrabold text-[#24523B] hover:underline">
-              Log In
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+            {language === "en" ? "Already registered? " : "Tayari unayo akaunti? "}
+            <Link href="/login" className="font-extrabold text-emerald-800 dark:text-emerald-400 hover:underline">
+              {t("login")}
             </Link>
           </p>
         </div>

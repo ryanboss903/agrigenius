@@ -4,9 +4,11 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { useThemeLanguage } from "@/lib/context/ThemeLanguageContext";
 import { api } from "@/lib/api/client";
 import LocationPill from "@/components/ui/LocationPill";
 import UserAvatar from "@/components/ui/UserAvatar";
+import InstagramHeader from "@/components/navigation/InstagramHeader";
 
 // 3-Day Agricultural Micro-climate forecast
 const WEATHER_DAYS = [
@@ -282,6 +284,7 @@ const ACTION_CARDS = [
 
 export default function HomePage() {
   const { user } = useAuth();
+  const { t, language } = useThemeLanguage();
   const [selectedWeatherDay, setSelectedWeatherDay] = useState(0);
   const [weatherDays, setWeatherDays] = useState(WEATHER_DAYS);
   const [commodityPrices, setCommodityPrices] = useState(COMMODITY_PRICES);
@@ -415,55 +418,14 @@ export default function HomePage() {
   const currentWeather = weatherDays[selectedWeatherDay] || weatherDays[0];
 
   return (
-    <div className="min-h-screen bg-sand-50 pb-28">
-      {/* 1. DISTINCT MOBILE TOP NAVBAR (Hidden on desktop to avoid duplicate navbar) */}
-      <header className="md:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 px-4 py-2.5 shadow-2xs">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
-          {/* Brand Logo & Name */}
-          <Link href="/home" className="flex items-center gap-2 group shrink-0">
-            <div className="w-8 h-8 rounded-xl bg-forest-800 flex items-center justify-center text-white shadow-2xs group-hover:scale-105 transition-transform">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M7 20h10" />
-                <path d="M10 20c5.5-2.5.8-6.4 3-10" />
-                <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" />
-                <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" />
-              </svg>
-            </div>
-            <span className="font-extrabold text-base text-slate-900 tracking-tight font-display flex items-center gap-1">
-              AgriGenius
-              <span className="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-1 py-0.2 rounded">
-                KE
-              </span>
-            </span>
-          </Link>
-
-          {/* Interactive Live Location Pill & Notifications & Avatar */}
-          <div className="flex items-center gap-2">
-            <LocationPill compact />
-
-            {/* Notification bell */}
-            <Link
-              href="/notifications"
-              className="relative w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition-colors shrink-0"
-              aria-label="Notifications"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            </Link>
-
-            {/* Dynamic User Avatar (No Mock Image) */}
-            <Link href="/profile" className="shrink-0 active:scale-95 transition-transform">
-              <UserAvatar name={farmerName} size="xs" showBadge={verified} />
-            </Link>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-28 transition-colors duration-200">
+      {/* 1. DISTINCT MOBILE INSTAGRAM-STYLE TOP NAVBAR (With language & dark mode toggles) */}
+      <div className="md:hidden sticky top-0 z-40">
+        <InstagramHeader variant="glass" />
+      </div>
 
       {/* MAIN CONTAINER */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 space-y-7">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4 space-y-7">
         {/* 2. MAGNIFICENT HERO SECTION WITH WEATHER CAROUSEL */}
         <section className="relative rounded-3xl overflow-hidden shadow-sm border border-forest-900/10 text-white">
           {/* Background image & deep agricultural gradient overlay */}
@@ -572,11 +534,11 @@ export default function HomePage() {
         {/* 3. QUICK ACTIONS MODULE */}
         <section>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Essential Field Tools
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              {language === "en" ? "Essential Field Tools" : "Zana Muhimu za Shamba"}
             </h2>
-            <Link href="/farm" className="text-xs font-semibold text-forest-800 hover:text-forest-950">
-              Farm Hub →
+            <Link href="/farm" className="text-xs font-semibold text-emerald-800 dark:text-emerald-400 hover:underline">
+              {language === "en" ? "Farm Hub →" : "Kituo cha Shamba →"}
             </Link>
           </div>
 
@@ -585,14 +547,14 @@ export default function HomePage() {
               <Link
                 key={card.title}
                 href={card.href}
-                className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-md transition-all active:scale-[0.98] group flex flex-col justify-between"
+                className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:shadow-md transition-all active:scale-[0.98] group flex flex-col justify-between"
               >
                 <div>
                   <div className={`w-11 h-11 rounded-xl ${card.bg} flex items-center justify-center mb-3 group-hover:scale-105 transition-transform`}>
                     {card.icon}
                   </div>
-                  <h3 className="font-bold text-slate-900 text-sm">{card.title}</h3>
-                  <p className="text-xs text-slate-500 mt-0.5 leading-snug">{card.description}</p>
+                  <h3 className="font-bold text-slate-900 dark:text-white text-sm">{card.title}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{card.description}</p>
                 </div>
               </Link>
             ))}
@@ -600,15 +562,15 @@ export default function HomePage() {
         </section>
 
         {/* 4. MARKET PRICES MODULE (NASDAQ / FOREX STYLE TICKER CAROUSEL) */}
-        <section className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-3">
+        <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-2xs space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 font-display">
-                Kenya Wholesale Produce Index
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20" />
+              <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white font-display">
+                {language === "en" ? "Kenya Wholesale Produce Index" : "Fahirisi ya Bei ya Mazao Kenya"}
               </h2>
             </div>
-            <span className="text-[11px] text-slate-500 font-mono bg-emerald-50 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
               ⚡ {pricesSource}
             </span>
           </div>
@@ -621,19 +583,19 @@ export default function HomePage() {
               return (
                 <div
                   key={idx}
-                  className="min-w-[190px] sm:min-w-[210px] p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-2xs shrink-0 flex flex-col justify-between hover:border-slate-300 transition-colors"
+                  className="min-w-[190px] sm:min-w-[210px] p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 shadow-2xs shrink-0 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-1 mb-1">
-                    <span className="text-xs font-bold text-slate-900 line-clamp-1">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">
                       {item.crop}
                     </span>
                     <span
                       className={`text-[11px] font-bold px-1.5 py-0.2 rounded-md font-mono ${
                         isUp
-                          ? "bg-emerald-100 text-emerald-800"
+                          ? "bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300"
                           : isDown
-                          ? "bg-red-100 text-red-800"
-                          : "bg-slate-200 text-slate-700"
+                          ? "bg-red-100 dark:bg-red-950/80 text-red-800 dark:text-red-300"
+                          : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
                       }`}
                     >
                       {item.change}
@@ -642,18 +604,18 @@ export default function HomePage() {
 
                   <div className="space-y-0.5">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-base font-extrabold text-slate-900 font-display">
+                      <span className="text-base font-extrabold text-slate-900 dark:text-white font-display">
                         KES {item.price.toLocaleString()}
                       </span>
-                      <span className="text-[10px] text-slate-400">/{item.unit}</span>
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500">/{item.unit}</span>
                     </div>
 
-                    <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+                    <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 font-mono">
                       <span>L: {item.low}</span>
                       <span>H: {item.high}</span>
                     </div>
 
-                    <p className="text-[10px] text-forest-800 font-medium truncate pt-1 border-t border-slate-200/60 mt-1">
+                    <p className="text-[10px] text-forest-800 dark:text-emerald-400 font-medium truncate pt-1 border-t border-slate-200/60 dark:border-slate-700/60 mt-1">
                       📍 {item.market}
                     </p>
                   </div>
@@ -667,18 +629,20 @@ export default function HomePage() {
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm sm:text-base font-bold text-slate-900 font-display">
-                Featured Farm Harvests
+              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
+                {language === "en" ? "Featured Farm Harvests" : "Mazao Yaliyoteuliwa Sokoni"}
               </h2>
-              <p className="text-xs text-slate-500">
-                Verified smallholder crops available for immediate farm-gate collection
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {language === "en"
+                  ? "Verified smallholder crops available for immediate farm-gate collection"
+                  : "Mazao yaliyothibitishwa ya wakulima tayari kwa ununuzi"}
               </p>
             </div>
             <Link
               href="/marketplace"
-              className="text-xs font-bold text-forest-800 hover:text-forest-950 flex items-center gap-1"
+              className="text-xs font-bold text-emerald-800 dark:text-emerald-400 hover:underline flex items-center gap-1"
             >
-              <span>View All</span>
+              <span>{language === "en" ? "View All" : "Tazama Yote"}</span>
               <span>→</span>
             </Link>
           </div>
@@ -688,9 +652,9 @@ export default function HomePage() {
               <Link
                 key={item.id}
                 href={`/marketplace/${item.id}`}
-                className="group rounded-2xl overflow-hidden bg-white border border-slate-200/80 shadow-2xs hover:shadow-md transition-all flex flex-col"
+                className="group rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:shadow-md transition-all flex flex-col"
               >
-                <div className="relative h-40 w-full overflow-hidden bg-slate-100">
+                <div className="relative h-40 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
                   <img
                     src={item.image}
                     alt={item.crop}
@@ -712,17 +676,17 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="p-3.5 flex items-center justify-between text-xs text-slate-600">
+                <div className="p-3.5 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-forest-700">📍</span>
-                    <span className="font-medium text-slate-800">{item.county} County</span>
+                    <span className="text-forest-700 dark:text-emerald-400">📍</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{item.county} County</span>
                     {item.verified && (
-                      <span className="text-emerald-600 font-bold" title="Verified Farmer">
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold" title="Verified Farmer">
                         ✓
                       </span>
                     )}
                   </div>
-                  <span className="text-slate-400 font-mono text-[11px]">
+                  <span className="text-slate-400 dark:text-slate-500 font-mono text-[11px]">
                     {item.quantity} {item.unit}s
                   </span>
                 </div>
@@ -734,32 +698,32 @@ export default function HomePage() {
         {/* 6. RECENT CROP HEALTH DIAGNOSTICS */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 font-display">
-              Recent Crop AI Diagnoses
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
+              {language === "en" ? "Recent Crop AI Diagnoses" : "Uchunguzi wa Hivi Karibuni wa AI"}
             </h2>
-            <Link href="/scan/history" className="text-xs font-semibold text-forest-800 hover:underline">
-              Scan Records →
+            <Link href="/scan/history" className="text-xs font-semibold text-emerald-800 dark:text-emerald-400 hover:underline">
+              {language === "en" ? "Scan Records →" : "Rekodi za Vipimo →"}
             </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Link
               href="/scan/result?crop=maize"
-              className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-3"
+              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3">
-                <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100">
+                <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-100 dark:border-slate-800">
                   <img src="/assets/scan_mln.png" alt="Maize MLN" className="w-full h-full object-cover" />
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <h3 className="font-bold text-xs text-slate-900">Maize Leaf Infection</h3>
-                    <span className="text-[10px] font-bold bg-red-100 text-red-800 px-1.5 py-0.2 rounded-full">
+                    <h3 className="font-bold text-xs text-slate-900 dark:text-white">Maize Leaf Infection</h3>
+                    <span className="text-[10px] font-bold bg-red-100 dark:bg-red-950/80 text-red-800 dark:text-red-300 px-1.5 py-0.2 rounded-full">
                       High Severity
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Maize Lethal Necrosis (96.8% match)</p>
-                  <p className="text-[10px] text-forest-700 font-medium mt-0.5">Neem & Vector spray prescribed</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Maize Lethal Necrosis (96.8% match)</p>
+                  <p className="text-[10px] text-emerald-800 dark:text-emerald-400 font-medium mt-0.5">Neem & Vector spray prescribed</p>
                 </div>
               </div>
               <span className="text-xs text-slate-400">→</span>
@@ -767,21 +731,21 @@ export default function HomePage() {
 
             <Link
               href="/scan/result?crop=tomato"
-              className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-3"
+              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-3"
             >
               <div className="flex items-center gap-3">
-                <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100">
+                <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-100 dark:border-slate-800">
                   <img src="/assets/scan_blight.png" alt="Tomato Blight" className="w-full h-full object-cover" />
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <h3 className="font-bold text-xs text-slate-900">Tomato Leaf Blight</h3>
-                    <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded-full">
+                    <h3 className="font-bold text-xs text-slate-900 dark:text-white">Tomato Leaf Blight</h3>
+                    <span className="text-[10px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 px-1.5 py-0.2 rounded-full">
                       Moderate
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Late Blight / Phytophthora (94.2%)</p>
-                  <p className="text-[10px] text-forest-700 font-medium mt-0.5">Copper oxychloride recommended</p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Late Blight / Phytophthora (94.2%)</p>
+                  <p className="text-[10px] text-emerald-800 dark:text-emerald-400 font-medium mt-0.5">Copper oxychloride recommended</p>
                 </div>
               </div>
               <span className="text-xs text-slate-400">→</span>
