@@ -1274,161 +1274,103 @@ export default function OnboardingPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* STEP 4: SUMMARY & CELEBRATORY FARM PASSPORT                               */}
+        {/* STEP 4: SUMMARY — CLEAN PROFILE REVIEW                                     */}
         {/* ========================================================================= */}
         {step === "summary" && (
           <div className="flex-1 flex flex-col justify-between">
             <div>
-              {/* Header */}
-              <div className="text-center mb-5">
-                <div className="w-16 h-16 rounded-full bg-forest-100 dark:bg-emerald-950 border-2 border-forest-300 dark:border-emerald-700 mx-auto flex items-center justify-center text-2xl shadow-md mb-2">
-                  ✨
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight font-display">
-                  You&apos;re All Set!
+              {/* Clean Header — no sparkle emojis */}
+              <div className="mb-6 mt-2">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                  You&apos;re all set, {user?.full_name?.split(" ")[0] || "Farmer"}
                 </h1>
-                <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm max-w-sm mx-auto leading-relaxed mt-1">
-                  Your Kenya digital agricultural passport is ready. Everything is calibrated for your local region.
+                <p className="text-slate-500 text-sm leading-relaxed mt-1">
+                  Review your farm profile below. You can update any of these later from settings.
                 </p>
               </div>
 
-              {/* CELEBRATORY PASSPORT CARD */}
-              <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-forest-900 via-forest-800 to-emerald-950 text-white p-5 sm:p-6 shadow-2xl border border-emerald-600/40 mb-4">
-                {/* Subtle Guilloche / Watermark Pattern */}
-                <div className="absolute inset-0 bg-[radial-gradient(#22c55e_1px,transparent_1px)] [background-size:16px_16px] opacity-10 pointer-events-none" />
-
-                {/* Passport Header */}
-                <div className="relative z-10 flex items-center justify-between border-b border-emerald-700/50 pb-3 mb-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-lg">
-                      🇰🇪
+              {/* Profile Summary Cards */}
+              <div className="space-y-3 mb-4">
+                {/* Location */}
+                <div className="p-4 rounded-2xl bg-white border border-slate-200 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-forest-800">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" /><circle cx="12" cy="10" r="3" /></svg>
                     </div>
                     <div>
-                      <span className="text-[10px] font-extrabold text-emerald-300 uppercase tracking-widest block">
-                        AGRIGENIUS VERIFIED NETWORK
-                      </span>
-                      <h3 className="font-extrabold text-white text-sm font-display">
-                        {isBuyer ? "Wholesale Buyer Trading Passport" : "Kenya Digital Farm Passport"}
-                      </h3>
+                      <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{isBuyer ? "Trading Hub" : "Farm Location"}</p>
+                      <p className="font-bold text-slate-900 text-sm">
+                        {subcounty ? `${subcounty}, ` : ""}{county || "Nakuru"} County
+                      </p>
                     </div>
                   </div>
-
-                  <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-400/40 px-2.5 py-1 rounded-full flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    LIVE
-                  </span>
+                  <button type="button" onClick={() => { setStep("location"); setLocationSubStep("search"); }} className="text-xs font-semibold text-forest-800 hover:underline">Edit</button>
                 </div>
 
-                {/* Member Profile Row */}
-                <div className="relative z-10 flex items-center justify-between mb-4">
-                  <div>
-                    <span className="text-[10px] font-semibold text-emerald-300/80 uppercase tracking-wider block">
-                      Account Holder
-                    </span>
-                    <p className="text-base font-extrabold text-white">
-                      {user?.full_name || "AgriGenius Member"}
-                    </p>
-                    <p className="text-xs text-emerald-200/80 font-mono">
-                      {user?.phone_number || "+254 700 000 000"}
-                    </p>
+                {/* Size / Volume */}
+                <div className="p-4 rounded-2xl bg-white border border-slate-200 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-700">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" /></svg>
+                    </div>
+                    <div>
+                      <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{isBuyer ? "Monthly Volume" : "Farm Size"}</p>
+                      <p className="font-bold text-slate-900 text-sm">
+                        {isBuyer ? `${sourcingVolume} Tonnes / month` : `${exactAcres} Acres`}
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <span className="text-[10px] font-semibold text-emerald-300/80 uppercase tracking-wider block">
-                      Role Verification
-                    </span>
-                    <span className="inline-block text-xs font-bold text-white bg-forest-950/80 border border-emerald-600/60 px-2.5 py-1 rounded-lg">
-                      {isBuyer ? "Commercial Buyer" : "Registered Producer"}
-                    </span>
-                  </div>
+                  <button type="button" onClick={() => setStep("farm_size")} className="text-xs font-semibold text-forest-800 hover:underline">Edit</button>
                 </div>
 
-                {/* 3 Core Metric Tiles */}
-                <div className="relative z-10 grid grid-cols-3 gap-2 py-3 border-t border-b border-emerald-700/50 mb-4 text-center">
-                  {/* Location Tile */}
-                  <div className="p-2 rounded-xl bg-forest-950/50 border border-emerald-800/40">
-                    <span className="text-[10px] font-bold text-emerald-300 uppercase block">
-                      Location
-                    </span>
-                    <p className="font-extrabold text-white text-xs truncate mt-0.5">
-                      {county || "Nakuru"}
-                    </p>
-                    <span className="text-[9px] text-emerald-200/70 block truncate">
-                      {subcounty || "Central Hub"}
-                    </span>
+                {/* Crops */}
+                <div className="p-4 rounded-2xl bg-white border border-slate-200">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-forest-50 flex items-center justify-center text-forest-800">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 20h10" /><path d="M10 20c5.5-2.5.8-6.4 3-10" /><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" /><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" /></svg>
+                      </div>
+                      <div>
+                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{isBuyer ? "Commodities" : "Crops"}</p>
+                        <p className="font-bold text-slate-900 text-sm">{selectedCrops.length} selected</p>
+                      </div>
+                    </div>
+                    <button type="button" onClick={() => setStep("crops")} className="text-xs font-semibold text-forest-800 hover:underline">Edit</button>
                   </div>
-
-                  {/* Operational Scale */}
-                  <div className="p-2 rounded-xl bg-forest-950/50 border border-emerald-800/40">
-                    <span className="text-[10px] font-bold text-emerald-300 uppercase block">
-                      {isBuyer ? "Volume" : "Farm Scale"}
-                    </span>
-                    <p className="font-extrabold text-white text-xs truncate mt-0.5">
-                      {isBuyer ? `${sourcingVolume} Tonnes` : `${exactAcres} Acres`}
-                    </p>
-                    <span className="text-[9px] text-emerald-200/70 block truncate">
-                      {isBuyer ? "Monthly Sourcing" : "Active Parcel"}
-                    </span>
-                  </div>
-
-                  {/* Portfolio */}
-                  <div className="p-2 rounded-xl bg-forest-950/50 border border-emerald-800/40">
-                    <span className="text-[10px] font-bold text-emerald-300 uppercase block">
-                      {isBuyer ? "Commodities" : "Crops"}
-                    </span>
-                    <p className="font-extrabold text-white text-xs truncate mt-0.5">
-                      {selectedCrops.length} Active
-                    </p>
-                    <span className="text-[9px] text-emerald-200/70 block truncate">
-                      AI Monitored
-                    </span>
-                  </div>
-                </div>
-
-                {/* Selected Crops Showcase Gallery */}
-                <div className="relative z-10">
-                  <span className="text-[10px] font-bold text-emerald-300 uppercase tracking-wider block mb-2">
-                    {isBuyer ? "Sourced Value Chains" : "Crops in Production"}
-                  </span>
-                  <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto no-scrollbar">
+                  <div className="flex flex-wrap gap-2">
                     {selectedCrops.map((id) => {
                       const crop = CROPS.find((c) => c.id === id);
                       return crop ? (
-                        <div
-                          key={id}
-                          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-600/40 text-xs font-semibold text-white"
-                        >
-                          <img
-                            src={crop.image}
-                            alt={crop.name}
-                            className="w-4 h-4 rounded-full object-cover"
-                          />
-                          <span>{crop.name}</span>
-                        </div>
+                        <span key={id} className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800">
+                          <img src={crop.image} alt={crop.name} className="w-4 h-4 rounded-full object-cover" />
+                          {crop.name}
+                        </span>
                       ) : null;
                     })}
                   </div>
                 </div>
               </div>
 
-              {/* Calibration Checklist */}
-              <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 mb-2">
-                <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
-                  <span className="text-emerald-500 font-bold">✓</span>
-                  <span><strong>Micro-Weather Radar:</strong> Calibrated to {county || "Nakuru"} Doppler feed</span>
+              {/* What happens next */}
+              <div className="p-4 rounded-2xl bg-forest-50/60 border border-forest-200/60 space-y-2.5">
+                <p className="text-xs font-bold text-forest-900 uppercase tracking-wider">What we&apos;ll set up for you</p>
+                <div className="flex items-start gap-2.5 text-xs text-forest-800">
+                  <svg className="w-4 h-4 mt-0.5 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                  <span>Local weather forecasts calibrated to <strong>{county || "your"}</strong> region</span>
                 </div>
-                <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
-                  <span className="text-emerald-500 font-bold">✓</span>
-                  <span><strong>Soil & Diagnostic AI:</strong> Tuned for {subcounty || county || "Highland"} agro-zone</span>
+                <div className="flex items-start gap-2.5 text-xs text-forest-800">
+                  <svg className="w-4 h-4 mt-0.5 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                  <span>AI crop diagnostics tuned for your selected crops</span>
                 </div>
-                <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300">
-                  <span className="text-emerald-500 font-bold">✓</span>
-                  <span><strong>Marketplace Matching:</strong> Connected to verified {isBuyer ? "farmer clusters" : "wholesale buyers"}</span>
+                <div className="flex items-start gap-2.5 text-xs text-forest-800">
+                  <svg className="w-4 h-4 mt-0.5 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                  <span>Direct access to verified {isBuyer ? "farmer harvests" : "wholesale buyers"} near you</span>
                 </div>
               </div>
 
               {saveError && (
-                <div className="p-3 mb-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold text-center">
-                  ⚠️ {saveError}
+                <div className="p-3 mt-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold text-center">
+                  {saveError}
                 </div>
               )}
             </div>
@@ -1437,16 +1379,16 @@ export default function OnboardingPage() {
             <button
               onClick={finishOnboarding}
               disabled={saving}
-              className="w-full bg-forest-800 hover:bg-forest-900 text-white py-4 rounded-2xl font-bold text-base shadow-lg shadow-emerald-950/25 active:scale-[0.99] transition-all disabled:opacity-60 flex items-center justify-center gap-2 mt-4"
+              className="w-full bg-forest-800 hover:bg-forest-900 text-white py-4 rounded-2xl font-bold text-base shadow-lg shadow-emerald-950/25 active:scale-[0.99] transition-all disabled:opacity-60 flex items-center justify-center gap-2 mt-6"
             >
               {saving ? (
                 <>
                   <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Configuring Your Farm Profile…</span>
+                  <span>Saving your profile…</span>
                 </>
               ) : (
                 <>
-                  <span>{isBuyer ? "Launch Wholesale Trading Hub" : "Start Farming with AgriGenius"}</span>
+                  <span>{isBuyer ? "Open Trading Hub" : "Go to Dashboard"}</span>
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <line x1="5" y1="12" x2="19" y2="12" />
                     <polyline points="12 5 19 12 12 19" />

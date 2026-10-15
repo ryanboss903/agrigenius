@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
-import DesktopNav from "@/components/navigation/DesktopNav";
 import MobileBottomNav from "@/components/navigation/MobileBottomNav";
 
 const NO_SHELL_ROUTES = ["/splash", "/login", "/signup", "/onboarding"];
@@ -22,8 +21,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <DesktopNav />
-      <main className="min-h-dvh md:pt-16 pb-24 md:pb-0">{children}</main>
+      <main className="min-h-dvh pb-24">{children}</main>
       <MobileBottomNav />
     </>
   );

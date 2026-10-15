@@ -2,362 +2,214 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useThemeLanguage } from "@/lib/context/ThemeLanguageContext";
 import { api } from "@/lib/api/client";
-import LocationPill from "@/components/ui/LocationPill";
 import UserAvatar from "@/components/ui/UserAvatar";
-import InstagramHeader from "@/components/navigation/InstagramHeader";
 
-// 3-Day Agricultural Micro-climate forecast
-const WEATHER_DAYS = [
+/* ─── Fallback data ──────────────────────────────────────────────── */
+
+const WEATHER_FALLBACK = [
   {
     day: "Today",
-    date: "Sep 21",
-    temp: "24°C",
-    minTemp: "14°C",
+    date: "",
+    temp: "24",
+    minTemp: "14",
     condition: "Sunny & Clear",
-    icon: "☀️",
-    rain: "0.0 mm",
-    humidity: "58%",
-    wind: "11 km/h",
-    advisory: "Ideal conditions for fungicide / foliar spraying and sun drying.",
+    rain: "0.0",
+    humidity: "58",
+    wind: "11",
+    advisory: "Ideal conditions for spraying and sun drying.",
     advisoryType: "good",
   },
   {
     day: "Tomorrow",
-    date: "Sep 22",
-    temp: "22°C",
-    minTemp: "15°C",
+    date: "",
+    temp: "22",
+    minTemp: "15",
     condition: "Scattered Showers",
-    icon: "🌦️",
-    rain: "6.5 mm",
-    humidity: "74%",
-    wind: "14 km/h",
+    rain: "6.5",
+    humidity: "74",
+    wind: "14",
     advisory: "Afternoon showers expected. Complete harvesting by 1:00 PM.",
     advisoryType: "warning",
   },
   {
     day: "Wednesday",
-    date: "Sep 23",
-    temp: "20°C",
-    minTemp: "13°C",
+    date: "",
+    temp: "20",
+    minTemp: "13",
     condition: "Heavy Highland Rain",
-    icon: "🌧️",
-    rain: "22.0 mm",
-    humidity: "86%",
-    wind: "18 km/h",
+    rain: "22.0",
+    humidity: "86",
+    wind: "18",
     advisory: "High moisture alert. Protect dried grains in sealed hermetic storage.",
     advisoryType: "alert",
   },
 ];
 
-// Market Prices Ticker (Commodity Exchange Nasdaq/Forex Style)
-const COMMODITY_PRICES = [
-  {
-    crop: "Dry White Maize",
-    unit: "90kg bag",
-    price: 3850,
-    change: "+3.2%",
-    trend: "up",
-    market: "Wakulima / Eldoret",
-    high: 3950,
-    low: 3750,
-  },
-  {
-    crop: "Red Creole Onions",
-    unit: "90kg bag",
-    price: 5400,
-    change: "+6.5%",
-    trend: "up",
-    market: "Kajiado / Nairobi",
-    high: 5600,
-    low: 5100,
-  },
-  {
-    crop: "Cal-J Tomatoes",
-    unit: "Wood crate",
-    price: 4200,
-    change: "-2.1%",
-    trend: "down",
-    market: "Kirinyaga / Kagio",
-    high: 4400,
-    low: 4100,
-  },
-  {
-    crop: "Arabica AA Coffee",
-    unit: "50kg parchment",
-    price: 14800,
-    change: "+1.8%",
-    trend: "up",
-    market: "Nairobi Auction",
-    high: 15100,
-    low: 14400,
-  },
-  {
-    crop: "Rosecoco Beans",
-    unit: "90kg bag",
-    price: 7800,
-    change: "+4.0%",
-    trend: "up",
-    market: "Machakos / Machakos",
-    high: 8000,
-    low: 7500,
-  },
-  {
-    crop: "Irish Potatoes (Shangi)",
-    unit: "50kg sack",
-    price: 2900,
-    change: "0.0%",
-    trend: "flat",
-    market: "Nyandarua / Kinangop",
-    high: 3000,
-    low: 2850,
-  },
-  {
-    crop: "Sukuma Wiki (Kale)",
-    unit: "Extended bag",
-    price: 1250,
-    change: "+5.1%",
-    trend: "up",
-    market: "Kiambu / Wangige",
-    high: 1300,
-    low: 1180,
-  },
-  {
-    crop: "Hass Avocado",
-    unit: "4kg carton",
-    price: 950,
-    change: "+2.7%",
-    trend: "up",
-    market: "Murang'a / Export Hub",
-    high: 1000,
-    low: 900,
-  },
+const COMMODITY_FALLBACK = [
+  { crop: "Dry White Maize", unit: "90kg bag", price: 3850, change: "+3.2%", trend: "up", market: "Wakulima / Eldoret", high: 3950, low: 3750 },
+  { crop: "Red Creole Onions", unit: "90kg bag", price: 5400, change: "+6.5%", trend: "up", market: "Kajiado / Nairobi", high: 5600, low: 5100 },
+  { crop: "Cal-J Tomatoes", unit: "Wood crate", price: 4200, change: "-2.1%", trend: "down", market: "Kirinyaga / Kagio", high: 4400, low: 4100 },
+  { crop: "Arabica AA Coffee", unit: "50kg parchment", price: 14800, change: "+1.8%", trend: "up", market: "Nairobi Auction", high: 15100, low: 14400 },
+  { crop: "Rosecoco Beans", unit: "90kg bag", price: 7800, change: "+4.0%", trend: "up", market: "Machakos", high: 8000, low: 7500 },
 ];
 
-// Seeded Market Produce Listings (At least 5)
-const SEEDED_LISTINGS = [
-  {
-    id: "lst-1",
-    crop: "Maize",
-    variety: "H614D Highland White",
-    quantity: 120,
-    unit: "90kg bag",
-    price: 3800,
-    county: "Trans Nzoia",
-    farmer: "Samuel Kipchoge",
-    verified: true,
-    image: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=600&q=80",
-    grade: "Grade 1",
-  },
-  {
-    id: "lst-2",
-    crop: "Tomatoes",
-    variety: "Cal-J Premium Red",
-    quantity: 65,
-    unit: "crate",
-    price: 4200,
-    county: "Kirinyaga",
-    farmer: "Grace Wanjiku",
-    verified: true,
-    image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=80",
-    grade: "Grade 1",
-  },
-  {
-    id: "lst-3",
-    crop: "Onions",
-    variety: "Red Creole Cured",
-    quantity: 80,
-    unit: "90kg bag",
-    price: 5200,
-    county: "Kajiado",
-    farmer: "Daniel Ole Metito",
-    verified: true,
-    image: "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=600&q=80",
-    grade: "Grade 1",
-  },
-  {
-    id: "lst-4",
-    crop: "Coffee",
-    variety: "Arabica AA Washed",
-    quantity: 40,
-    unit: "90kg bag",
-    price: 14500,
-    county: "Nyeri",
-    farmer: "Nyeri Highlands Co-op",
-    verified: true,
-    image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80",
-    grade: "Grade 1",
-  },
-  {
-    id: "lst-5",
-    crop: "Beans",
-    variety: "Rosecoco (Nyayo)",
-    quantity: 45,
-    unit: "90kg bag",
-    price: 7800,
-    county: "Machakos",
-    farmer: "Mutua Kavisi",
-    verified: false,
-    image: "https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=600&q=80",
-    grade: "Grade 2",
-  },
-  {
-    id: "lst-6",
-    crop: "Bananas",
-    variety: "Grand Nain Cavendish",
-    quantity: 150,
-    unit: "crate",
-    price: 1200,
-    county: "Kisii",
-    farmer: "Bosire Mogaka",
-    verified: true,
-    image: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=600&q=80",
-    grade: "Grade 1",
-  },
+const LISTING_FALLBACK = [
+  { id: "lst-1", crop: "Maize", variety: "H614D Highland White", quantity: 120, unit: "90kg bag", price: 3800, county: "Trans Nzoia", farmer: "Samuel Kipchoge", verified: true, image: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=600&q=80" },
+  { id: "lst-2", crop: "Tomatoes", variety: "Cal-J Premium Red", quantity: 65, unit: "crate", price: 4200, county: "Kirinyaga", farmer: "Grace Wanjiku", verified: true, image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=80" },
+  { id: "lst-3", crop: "Onions", variety: "Red Creole Cured", quantity: 80, unit: "90kg bag", price: 5200, county: "Kajiado", farmer: "Daniel Ole Metito", verified: true, image: "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=600&q=80" },
 ];
 
-const ACTION_CARDS = [
+/* ─── Helpers ────────────────────────────────────────────────────── */
+
+function getGreeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return "Good Morning";
+  if (h < 17) return "Good Afternoon";
+  return "Good Evening";
+}
+
+function getFormattedDate(): string {
+  return new Date().toLocaleDateString("en-KE", {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function getWeatherIcon(condition: string): string {
+  const c = condition.toLowerCase();
+  if (c.includes("rain") || c.includes("shower")) return "🌧";
+  if (c.includes("cloud") || c.includes("overcast")) return "☁️";
+  if (c.includes("storm") || c.includes("thunder")) return "⛈";
+  if (c.includes("partly")) return "⛅";
+  if (c.includes("fog") || c.includes("mist")) return "🌫";
+  return "☀️";
+}
+
+/* ─── Quick actions ──────────────────────────────────────────────── */
+const ACTIONS = [
   {
     href: "/marketplace/create/step-1",
-    title: "Sell Produce",
-    description: "Post harvest for wholesale buyers",
+    label: "Sell Produce",
+    desc: "Post your harvest",
+    bg: "bg-forest-50",
+    color: "text-forest-800",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#134e36" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
-        <line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" />
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#134e36" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 0 1-8 0" />
       </svg>
     ),
-    bg: "bg-forest-100",
   },
   {
     href: "/scan",
-    title: "Disease Scan",
-    description: "Instant AI leaf diagnosis",
+    label: "Disease Scan",
+    desc: "AI leaf diagnosis",
+    bg: "bg-amber-50",
+    color: "text-amber-800",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b45309" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-        <circle cx="12" cy="13" r="4" />
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#92400e" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" />
       </svg>
     ),
-    bg: "bg-amber-100",
   },
   {
     href: "/farm",
-    title: "Soil & Weather",
-    description: "County soil pH & agronomy",
+    label: "Weather",
+    desc: "Soil & Forecast",
+    bg: "bg-sky-50",
+    color: "text-sky-800",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#075985" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z" />
       </svg>
     ),
-    bg: "bg-sky-100",
   },
   {
     href: "/assistant",
-    title: "Daktari AI",
-    description: "Agronomist chat assistant",
+    label: "Daktari AI",
+    desc: "Ask an expert",
+    bg: "bg-emerald-50",
+    color: "text-emerald-800",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#134e36" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#065f46" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
       </svg>
     ),
-    bg: "bg-emerald-100",
-  },
-  {
-    href: "/marketplace/demands/create",
-    title: "Buyer Demands",
-    description: "Direct millers purchasing",
-    icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-        <polyline points="14 2 14 8 20 8" />
-        <line x1="16" y1="13" x2="8" y2="13" />
-        <line x1="16" y1="17" x2="8" y2="17" />
-      </svg>
-    ),
-    bg: "bg-purple-100",
   },
 ];
 
+/* ═══════════════════════════════════════════════════════════════════ */
+/*  DASHBOARD                                                        */
+/* ═══════════════════════════════════════════════════════════════════ */
 export default function HomePage() {
   const { user } = useAuth();
-  const { t, language } = useThemeLanguage();
-  const [selectedWeatherDay, setSelectedWeatherDay] = useState(0);
-  const [weatherDays, setWeatherDays] = useState(WEATHER_DAYS);
-  const [commodityPrices, setCommodityPrices] = useState(COMMODITY_PRICES);
-  const [featuredListings, setFeaturedListings] = useState(SEEDED_LISTINGS);
-  const [weatherSource, setWeatherSource] = useState("Open-Meteo");
-  const [pricesSource, setPricesSource] = useState("KAMIS / WFP");
+  const { t, language, toggleLanguage } = useThemeLanguage();
 
-  const farmerName = user?.full_name || "Samuel Kipchoge";
+  const [weatherDays, setWeatherDays] = useState(WEATHER_FALLBACK);
+  const [commodityPrices, setCommodityPrices] = useState(COMMODITY_FALLBACK);
+  const [listings, setListings] = useState(LISTING_FALLBACK);
+
+  const farmerName = user?.full_name || "Farmer";
+  const firstName = farmerName.split(" ")[0];
   const farmerCounty = user?.county || "Trans Nzoia";
-  const verified = user?.verified ?? true;
 
+  /* ── Fetch real data ─────────────────────────────────────────── */
   useEffect(() => {
-    let isMounted = true;
+    let alive = true;
 
-    // 1. Fetch real micro-climate weather from Open-Meteo proxy
-    async function loadRealWeather() {
+    async function loadWeather() {
       try {
         const res = await api.weather.getForecast(farmerCounty);
-        if (res && res.forecast && Array.isArray(res.forecast) && isMounted) {
+        if (res?.forecast && Array.isArray(res.forecast) && alive) {
           const mapped = res.forecast.map((f: any, idx: number) => ({
             day: idx === 0 ? "Today" : idx === 1 ? "Tomorrow" : f.day || "Day 3",
             date: f.date || "",
-            temp: `${f.maxTemp ?? f.temp ?? 23}°C`,
-            minTemp: `${f.minTemp ?? 14}°C`,
+            temp: String(f.maxTemp ?? f.temp ?? 23),
+            minTemp: String(f.minTemp ?? 14),
             condition: f.condition || "Clear",
-            icon: f.icon || "☀️",
-            rain: `${f.rain ?? 0} mm`,
-            humidity: `${f.humidity ?? 60}%`,
-            wind: `${f.wind ?? 12} km/h`,
+            rain: String(f.rain ?? 0),
+            humidity: String(f.humidity ?? 60),
+            wind: String(f.wind ?? 12),
             advisory: f.advisory || "Standard field conditions.",
             advisoryType: f.advisoryType || "good",
           }));
-          if (mapped.length > 0) {
-            setWeatherDays(mapped);
-            setWeatherSource("Open-Meteo Live");
-          }
+          if (mapped.length > 0) setWeatherDays(mapped);
         }
       } catch (e) {
-        console.warn("Using offline weather baseline:", e);
+        console.warn("Offline weather:", e);
       }
     }
 
-    // 2. Fetch real Kenya market prices ticker (KAMIS/WFP)
-    async function loadRealMarketPrices() {
+    async function loadPrices() {
       try {
         const res = await api.marketPrices.getTicker();
-        if (res && res.ticker && Array.isArray(res.ticker) && isMounted) {
-          const mapped = res.ticker.map((item: any) => ({
-            crop: item.crop,
-            unit: item.unit,
-            price: Number(item.price),
-            change: item.change,
-            trend: item.trend,
-            market: item.market,
-            high: Number(item.high),
-            low: Number(item.low),
+        if (res?.ticker && Array.isArray(res.ticker) && alive) {
+          const mapped = res.ticker.map((t: any) => ({
+            crop: t.crop,
+            unit: t.unit,
+            price: Number(t.price),
+            change: t.change,
+            trend: t.trend,
+            market: t.market,
+            high: Number(t.high),
+            low: Number(t.low),
           }));
-          if (mapped.length > 0) {
-            setCommodityPrices(mapped);
-            setPricesSource("KAMIS / WFP Real Feed");
-          }
+          if (mapped.length > 0) setCommodityPrices(mapped);
         }
       } catch (e) {
-        console.warn("Using offline market baseline:", e);
+        console.warn("Offline prices:", e);
       }
     }
 
-    // 3. Fetch real produce listings (DB + demo seeds)
-    async function loadRealListings() {
+    async function loadListings() {
       try {
         const res = await api.listings.getAll();
-        if (res && res.listings && Array.isArray(res.listings) && isMounted) {
-          const mapped = res.listings.slice(0, 6).map((l: any) => ({
+        if (res?.listings && Array.isArray(res.listings) && alive) {
+          const mapped = res.listings.slice(0, 3).map((l: any) => ({
             id: l.id,
             crop: l.crop_type || l.crop,
             variety: l.variety || "",
@@ -368,256 +220,197 @@ export default function HomePage() {
             farmer: l.farmer_name || l.farmer || "Local Farmer",
             verified: Boolean(l.farmer_verified ?? l.verified ?? true),
             image: l.image_url || l.image || "/assets/barn_maize.png",
-            grade: l.grade || "Grade 1",
           }));
-
-          // Merge any client-created local listings from localStorage
-          try {
-            const local = JSON.parse(localStorage.getItem("farmers_local_listings") || "[]");
-            const localMapped = local.map((l: any) => ({
-              id: l.id,
-              crop: l.crop_type,
-              variety: l.variety || "",
-              quantity: Number(l.quantity) || 50,
-              unit: l.unit === "bag_90kg" ? "90kg bag" : l.unit,
-              price: Number(l.asking_price_per_unit) || 3500,
-              county: l.county || "Trans Nzoia",
-              farmer: l.farmer_name || "My Farm Produce",
-              verified: true,
-              image: l.image_url || "/assets/barn_maize.png",
-              grade: l.grade || "Grade 1",
-            }));
-            const combined = [...localMapped, ...mapped];
-            const seen = new Set();
-            const unique = combined.filter((item) => {
-              if (seen.has(item.id)) return false;
-              seen.add(item.id);
-              return true;
-            });
-            if (unique.length > 0) {
-              setFeaturedListings(unique.slice(0, 6));
-            }
-          } catch {
-            if (mapped.length > 0) setFeaturedListings(mapped);
-          }
+          if (mapped.length > 0) setListings(mapped.slice(0, 3));
         }
       } catch (e) {
-        console.warn("Using offline listings baseline:", e);
+        console.warn("Offline listings:", e);
       }
     }
 
-    loadRealWeather();
-    loadRealMarketPrices();
-    loadRealListings();
+    loadWeather();
+    loadPrices();
+    loadListings();
 
-    return () => {
-      isMounted = false;
-    };
+    return () => { alive = false; };
   }, [farmerCounty]);
 
-  const currentWeather = weatherDays[selectedWeatherDay] || weatherDays[0];
+  const today = weatherDays[0];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 pb-28 transition-colors duration-200">
-      {/* 1. DISTINCT MOBILE INSTAGRAM-STYLE TOP NAVBAR (With language & dark mode toggles) */}
-      <div className="md:hidden sticky top-0 z-40">
-        <InstagramHeader variant="glass" />
-      </div>
-
-      {/* MAIN CONTAINER */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4 space-y-7">
-        {/* 2. MAGNIFICENT HERO SECTION WITH WEATHER CAROUSEL */}
-        <section className="relative rounded-3xl overflow-hidden shadow-sm border border-forest-900/10 text-white">
-          {/* Background image & deep agricultural gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-forest-950 via-forest-900 to-forest-800" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-emerald-600/20 via-transparent to-transparent opacity-60 pointer-events-none" />
-
-          <div className="relative p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-            {/* Left side: Farmer greeting */}
-            <div className="space-y-3 max-w-lg">
-              <div className="flex items-center gap-2">
-                <span className="bg-emerald-500/20 text-emerald-300 text-[11px] font-semibold tracking-wider px-3 py-1 rounded-full backdrop-blur-md border border-emerald-400/20 uppercase">
-                  Kenya Agricultural Network
-                </span>
-                {verified && (
-                  <span className="inline-flex items-center gap-1 bg-white/10 backdrop-blur-md text-emerald-300 text-[11px] font-medium px-2 py-0.5 rounded-full">
-                    ✓ Verified Farmer
-                  </span>
-                )}
-              </div>
-
-              <div>
-                <p className="text-xs text-emerald-200/80 font-medium">Good morning,</p>
-                <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-white mt-0.5">
-                  {farmerName} 👋
-                </h1>
-                <p className="text-xs sm:text-sm text-emerald-100/80 mt-1 leading-relaxed">
-                  Field conditions in <strong className="text-white">{farmerCounty}</strong> are primed for active trade and crop monitoring today.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3 pt-1">
-                <Link
-                  href="/scan"
-                  className="bg-emerald-500 hover:bg-emerald-400 text-forest-950 text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5"
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                  </svg>
-                  <span>Scan Leaf for Disease</span>
-                </Link>
-                <Link
-                  href="/marketplace/create/step-1"
-                  className="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-4 py-2.5 rounded-xl backdrop-blur-md border border-white/20 transition-all"
-                >
-                  + Sell Produce
-                </Link>
-              </div>
+    <div className="min-h-screen bg-[#fafaf8]">
+      {/* ────────────────────────── TOP HEADER ────────────────────────── */}
+      <header className="sticky top-0 z-40 bg-[#fafaf8]/90 backdrop-blur-lg">
+        <div className="max-w-lg mx-auto px-5 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <UserAvatar name={farmerName} size="sm" />
+            <div>
+              <p className="text-lg font-bold text-slate-900 leading-tight">
+                {getGreeting()}, <span className="text-forest-800">{firstName}</span>
+              </p>
+              <p className="text-[11px] text-slate-400 font-medium">{getFormattedDate()}</p>
             </div>
+          </div>
 
-            {/* Right side: 3-Day Weather Carousel Card */}
-            <div className="w-full lg:w-96 bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-4 sm:p-5 shadow-lg space-y-3">
-              {/* Carousel Day Selectors */}
-              <div className="flex items-center justify-between pb-2 border-b border-white/15">
-                <div className="flex items-center gap-1.5">
-                  {weatherDays.map((w, idx) => (
-                    <button
-                      key={w.day}
-                      onClick={() => setSelectedWeatherDay(idx)}
-                      className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
-                        selectedWeatherDay === idx
-                          ? "bg-white text-forest-900 shadow-sm"
-                          : "text-emerald-100/70 hover:bg-white/10"
-                      }`}
-                    >
-                      {w.day}
-                    </button>
-                  ))}
-                </div>
-                <span className="text-[10px] text-emerald-200/90 font-mono bg-white/10 px-2 py-0.5 rounded-full">
-                  ⚡ {weatherSource}
-                </span>
-              </div>
+          <div className="flex items-center gap-2">
+            {/* Language toggle */}
+            <button
+              onClick={toggleLanguage}
+              className="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-600 active:scale-95 transition-transform shadow-sm"
+              title={`Switch to ${language === "en" ? "Kiswahili" : "English"}`}
+            >
+              {language === "en" ? "SW" : "EN"}
+            </button>
 
-              {/* Active Weather Status */}
-              <div className="flex items-center justify-between pt-1">
-                <div className="flex items-center gap-3">
-                  <span className="text-3xl">{currentWeather.icon}</span>
-                  <div>
-                    <span className="text-2xl font-bold font-display text-white">
-                      {currentWeather.temp}
-                    </span>
-                    <p className="text-xs text-emerald-100/90 font-medium">
-                      {currentWeather.condition}
-                    </p>
-                  </div>
-                </div>
+            {/* Notification bell */}
+            <Link
+              href="/notifications"
+              className="relative w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center active:scale-95 transition-transform shadow-sm"
+              title="Notifications"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-red-500 ring-2 ring-[#fafaf8]" />
+            </Link>
+          </div>
+        </div>
+      </header>
 
-                <div className="text-right text-[11px] text-emerald-100/80 space-y-0.5">
-                  <p>Rain: <strong className="text-white">{currentWeather.rain}</strong></p>
-                  <p>Humidity: <strong className="text-white">{currentWeather.humidity}</strong></p>
-                  <p>Wind: <strong className="text-white">{currentWeather.wind}</strong></p>
-                </div>
-              </div>
+      <main className="max-w-lg mx-auto px-5 space-y-5 pb-4">
 
-              {/* Agronomic Advisory Pill */}
-              <div className="p-2.5 rounded-xl bg-black/25 border border-white/10 text-xs text-emerald-100 flex items-start gap-2">
-                <span className="text-sm shrink-0">💡</span>
-                <span className="text-[11px] leading-snug">
-                  {currentWeather.advisory}
-                </span>
-              </div>
+        {/* ────────────────── PROFILE COMPLETION BANNER ──────────────── */}
+        {user && !user.county && (
+          <Link
+            href="/onboarding"
+            className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 active:scale-[0.99] transition-transform"
+          >
+            <div className="w-8 h-8 rounded-full bg-amber-400 flex items-center justify-center text-white text-sm font-bold shrink-0">!</div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-bold text-amber-900">Complete your farm profile</p>
+              <p className="text-[11px] text-amber-700">Set your location and crops to unlock all features</p>
             </div>
+            <svg className="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </Link>
+        )}
+
+        {/* ────────────────────── WEATHER CARD ────────────────────────── */}
+        <section className="rounded-3xl bg-white border border-slate-200/80 p-5 shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-sm font-bold text-slate-900">Today&apos;s Weather</h2>
+            <span className="text-[11px] text-slate-400 font-medium">{farmerCounty} County</span>
+          </div>
+
+          <div className="flex items-center gap-4 mb-4">
+            <span className="text-5xl leading-none">{getWeatherIcon(today.condition)}</span>
+            <div>
+              <p className="text-4xl font-extrabold text-slate-900 tracking-tighter">{today.temp}°</p>
+              <p className="text-sm text-slate-500 font-medium">{today.condition}</p>
+            </div>
+          </div>
+
+          {/* Quick stats row */}
+          <div className="flex items-center gap-4 mb-4 text-xs text-slate-500 font-medium">
+            <span className="flex items-center gap-1">
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707" /></svg>
+              Low {today.minTemp}°
+            </span>
+            <span className="flex items-center gap-1">
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+              Rain {today.rain} mm
+            </span>
+            <span className="flex items-center gap-1">
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+              Wind {today.wind} km/h
+            </span>
+          </div>
+
+          {/* Advisory tip */}
+          <div className={`flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-medium leading-snug ${
+            today.advisoryType === "alert"
+              ? "bg-red-50 text-red-800 border border-red-100"
+              : today.advisoryType === "warning"
+              ? "bg-amber-50 text-amber-800 border border-amber-100"
+              : "bg-forest-50 text-forest-800 border border-forest-100"
+          }`}>
+            <svg className="w-4 h-4 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l.548.547A3.374 3.374 0 0114.667 21H9.333a3.374 3.374 0 01-2.376-5.753l.548-.547z" /></svg>
+            <span>{today.advisory}</span>
+          </div>
+
+          {/* 3-day mini forecast */}
+          <div className="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+            {weatherDays.map((w, i) => (
+              <div key={i} className={`flex-1 text-center py-2 rounded-xl transition-colors ${i === 0 ? "bg-forest-50" : ""}`}>
+                <p className="text-[10px] font-bold text-slate-400 uppercase">{w.day.slice(0, 3)}</p>
+                <p className="text-lg my-0.5">{getWeatherIcon(w.condition)}</p>
+                <p className="text-xs font-bold text-slate-700">{w.temp}°</p>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* 3. QUICK ACTIONS MODULE */}
+        {/* ────────────────────── QUICK ACTIONS ────────────────────────── */}
         <section>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              {language === "en" ? "Essential Field Tools" : "Zana Muhimu za Shamba"}
+            <h2 className="text-sm font-bold text-slate-900">
+              {language === "en" ? "Quick Actions" : "Vitendo vya Haraka"}
             </h2>
-            <Link href="/farm" className="text-xs font-semibold text-emerald-800 dark:text-emerald-400 hover:underline">
-              {language === "en" ? "Farm Hub →" : "Kituo cha Shamba →"}
-            </Link>
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            {ACTION_CARDS.map((card) => (
+          <div className="grid grid-cols-4 gap-2.5">
+            {ACTIONS.map((a) => (
               <Link
-                key={card.title}
-                href={card.href}
-                className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:shadow-md transition-all active:scale-[0.98] group flex flex-col justify-between"
+                key={a.href}
+                href={a.href}
+                className="flex flex-col items-center gap-2 p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md active:scale-[0.97] transition-all text-center"
               >
-                <div>
-                  <div className={`w-11 h-11 rounded-xl ${card.bg} flex items-center justify-center mb-3 group-hover:scale-105 transition-transform`}>
-                    {card.icon}
-                  </div>
-                  <h3 className="font-bold text-slate-900 dark:text-white text-sm">{card.title}</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{card.description}</p>
+                <div className={`w-12 h-12 rounded-2xl ${a.bg} flex items-center justify-center`}>
+                  {a.icon}
                 </div>
+                <span className={`text-[11px] font-bold ${a.color} leading-tight`}>{a.label}</span>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* 4. MARKET PRICES MODULE (NASDAQ / FOREX STYLE TICKER CAROUSEL) */}
-        <section className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-2xs space-y-3">
-          <div className="flex items-center justify-between">
+        {/* ────────────────── MARKET PRICES TICKER ────────────────────── */}
+        <section className="rounded-3xl bg-white border border-slate-200/80 p-5 shadow-sm">
+          <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-500/20" />
-              <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white font-display">
-                {language === "en" ? "Kenya Wholesale Produce Index" : "Fahirisi ya Bei ya Mazao Kenya"}
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <h2 className="text-sm font-bold text-slate-900">
+                {language === "en" ? "Market Prices" : "Bei za Soko"}
               </h2>
             </div>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-              ⚡ {pricesSource}
-            </span>
+            <Link href="/marketplace" className="text-[11px] font-semibold text-forest-800">
+              {language === "en" ? "See all" : "Tazama yote"}
+            </Link>
           </div>
 
-          {/* Horizontally scrolling commodity cards */}
-          <div className="flex items-center gap-3 overflow-x-auto pb-2 pt-1 no-scrollbar">
+          <div className="flex items-center gap-3 overflow-x-auto pb-1 no-scrollbar -mx-1 px-1">
             {commodityPrices.map((item, idx) => {
-              const isUp = item.trend === "up";
-              const isDown = item.trend === "down";
+              const up = item.trend === "up";
+              const down = item.trend === "down";
               return (
                 <div
                   key={idx}
-                  className="min-w-[190px] sm:min-w-[210px] p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 shadow-2xs shrink-0 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
+                  className="min-w-[170px] p-3.5 rounded-2xl bg-slate-50 border border-slate-100 shrink-0"
                 >
-                  <div className="flex items-start justify-between gap-1 mb-1">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">
-                      {item.crop}
-                    </span>
-                    <span
-                      className={`text-[11px] font-bold px-1.5 py-0.2 rounded-md font-mono ${
-                        isUp
-                          ? "bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300"
-                          : isDown
-                          ? "bg-red-100 dark:bg-red-950/80 text-red-800 dark:text-red-300"
-                          : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
-                      }`}
-                    >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-bold text-slate-800 line-clamp-1">{item.crop}</span>
+                    <span className={`text-[11px] font-bold font-mono px-1.5 py-0.5 rounded-md ${
+                      up ? "bg-emerald-50 text-emerald-700" : down ? "bg-red-50 text-red-600" : "bg-slate-100 text-slate-500"
+                    }`}>
                       {item.change}
                     </span>
                   </div>
-
-                  <div className="space-y-0.5">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-base font-extrabold text-slate-900 dark:text-white font-display">
-                        KES {item.price.toLocaleString()}
-                      </span>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500">/{item.unit}</span>
-                    </div>
-
-                    <div className="flex justify-between text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-                      <span>L: {item.low}</span>
-                      <span>H: {item.high}</span>
-                    </div>
-
-                    <p className="text-[10px] text-forest-800 dark:text-emerald-400 font-medium truncate pt-1 border-t border-slate-200/60 dark:border-slate-700/60 mt-1">
-                      📍 {item.market}
-                    </p>
+                  <p className="text-base font-extrabold text-slate-900">
+                    KES {item.price.toLocaleString()}
+                    <span className="text-[10px] text-slate-400 font-normal ml-0.5">/{item.unit}</span>
+                  </p>
+                  <div className="flex justify-between text-[10px] text-slate-400 font-mono mt-1">
+                    <span>L: {item.low.toLocaleString()}</span>
+                    <span>H: {item.high.toLocaleString()}</span>
                   </div>
                 </div>
               );
@@ -625,130 +418,94 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 5. NEARBY MARKET PRODUCE LISTINGS (AT LEAST 5 SEEDED) */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
-                {language === "en" ? "Featured Farm Harvests" : "Mazao Yaliyoteuliwa Sokoni"}
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {language === "en"
-                  ? "Verified smallholder crops available for immediate farm-gate collection"
-                  : "Mazao yaliyothibitishwa ya wakulima tayari kwa ununuzi"}
-              </p>
-            </div>
-            <Link
-              href="/marketplace"
-              className="text-xs font-bold text-emerald-800 dark:text-emerald-400 hover:underline flex items-center gap-1"
-            >
-              <span>{language === "en" ? "View All" : "Tazama Yote"}</span>
-              <span>→</span>
+        {/* ────────────────── FEATURED LISTINGS (3 MAX) ──────────────── */}
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-bold text-slate-900">
+              {language === "en" ? "Available Harvests" : "Mazao Yanayopatikana"}
+            </h2>
+            <Link href="/marketplace" className="text-[11px] font-semibold text-forest-800">
+              {language === "en" ? "See all" : "Tazama yote"}
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {featuredListings.map((item) => (
+          <div className="space-y-3">
+            {listings.slice(0, 3).map((item) => (
               <Link
                 key={item.id}
                 href={`/marketplace/${item.id}`}
-                className="group rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:shadow-md transition-all flex flex-col"
+                className="flex items-center gap-3.5 p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
               >
-                <div className="relative h-40 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-                  <img
-                    src={item.image}
-                    alt={item.crop}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                  <div className="absolute top-2.5 left-2.5 bg-forest-800 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                    {item.grade}
-                  </div>
-                  <div className="absolute bottom-2.5 left-3 right-3 flex items-baseline justify-between text-white">
-                    <div>
-                      <h3 className="font-bold text-base">{item.crop}</h3>
-                      <p className="text-[11px] text-slate-200">{item.variety}</p>
-                    </div>
-                    <span className="font-extrabold text-sm">
-                      KES {item.price.toLocaleString()}
-                      <span className="text-[10px] font-normal text-slate-300"> /{item.unit}</span>
-                    </span>
-                  </div>
+                <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0">
+                  <img src={item.image} alt={item.crop} className="w-full h-full object-cover" />
                 </div>
-
-                <div className="p-3.5 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-forest-700 dark:text-emerald-400">📍</span>
-                    <span className="font-medium text-slate-800 dark:text-slate-200">{item.county} County</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-bold text-slate-900 text-sm">{item.crop}</h3>
                     {item.verified && (
-                      <span className="text-emerald-600 dark:text-emerald-400 font-bold" title="Verified Farmer">
-                        ✓
-                      </span>
+                      <svg className="w-3.5 h-3.5 text-emerald-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
                     )}
                   </div>
-                  <span className="text-slate-400 dark:text-slate-500 font-mono text-[11px]">
-                    {item.quantity} {item.unit}s
-                  </span>
+                  <p className="text-[11px] text-slate-400 truncate">{item.variety} — {item.county}</p>
+                  <p className="text-xs font-bold text-forest-800 mt-0.5">
+                    KES {item.price.toLocaleString()}<span className="text-slate-400 font-normal">/{item.unit}</span>
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="text-xs font-bold text-slate-600">{item.quantity}</p>
+                  <p className="text-[10px] text-slate-400">{item.unit}s</p>
                 </div>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* 6. RECENT CROP HEALTH DIAGNOSTICS */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
-              {language === "en" ? "Recent Crop AI Diagnoses" : "Uchunguzi wa Hivi Karibuni wa AI"}
+        {/* ────────────────── RECENT SCANS PREVIEW ────────────────────── */}
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-bold text-slate-900">
+              {language === "en" ? "Recent Diagnoses" : "Uchunguzi wa Hivi Karibuni"}
             </h2>
-            <Link href="/scan/history" className="text-xs font-semibold text-emerald-800 dark:text-emerald-400 hover:underline">
-              {language === "en" ? "Scan Records →" : "Rekodi za Vipimo →"}
+            <Link href="/scan/history" className="text-[11px] font-semibold text-forest-800">
+              {language === "en" ? "View all" : "Tazama yote"}
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-2.5">
             <Link
               href="/scan/result?crop=maize"
-              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-3"
+              className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
             >
-              <div className="flex items-center gap-3">
-                <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-100 dark:border-slate-800">
-                  <img src="/assets/scan_mln.png" alt="Maize MLN" className="w-full h-full object-cover" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="font-bold text-xs text-slate-900 dark:text-white">Maize Leaf Infection</h3>
-                    <span className="text-[10px] font-bold bg-red-100 dark:bg-red-950/80 text-red-800 dark:text-red-300 px-1.5 py-0.2 rounded-full">
-                      High Severity
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Maize Lethal Necrosis (96.8% match)</p>
-                  <p className="text-[10px] text-emerald-800 dark:text-emerald-400 font-medium mt-0.5">Neem & Vector spray prescribed</p>
-                </div>
+              <div className="w-11 h-11 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100">
+                <img src="/assets/scan_mln.png" alt="Maize scan" className="w-full h-full object-cover" />
               </div>
-              <span className="text-xs text-slate-400">→</span>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <h3 className="font-bold text-xs text-slate-900">Maize Leaf Infection</h3>
+                  <span className="text-[10px] font-bold bg-red-50 text-red-700 px-1.5 py-0.5 rounded-md">High</span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-0.5">Maize Lethal Necrosis — 96.8% match</p>
+              </div>
+              <svg className="w-4 h-4 text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
             </Link>
 
             <Link
               href="/scan/result?crop=tomato"
-              className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-3"
+              className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
             >
-              <div className="flex items-center gap-3">
-                <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 border border-slate-100 dark:border-slate-800">
-                  <img src="/assets/scan_blight.png" alt="Tomato Blight" className="w-full h-full object-cover" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="font-bold text-xs text-slate-900 dark:text-white">Tomato Leaf Blight</h3>
-                    <span className="text-[10px] font-bold bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 px-1.5 py-0.2 rounded-full">
-                      Moderate
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Late Blight / Phytophthora (94.2%)</p>
-                  <p className="text-[10px] text-emerald-800 dark:text-emerald-400 font-medium mt-0.5">Copper oxychloride recommended</p>
-                </div>
+              <div className="w-11 h-11 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100">
+                <img src="/assets/scan_blight.png" alt="Tomato scan" className="w-full h-full object-cover" />
               </div>
-              <span className="text-xs text-slate-400">→</span>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <h3 className="font-bold text-xs text-slate-900">Tomato Late Blight</h3>
+                  <span className="text-[10px] font-bold bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded-md">Moderate</span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-0.5">Phytophthora infestans — 94.2% match</p>
+              </div>
+              <svg className="w-4 h-4 text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
             </Link>
           </div>
         </section>
