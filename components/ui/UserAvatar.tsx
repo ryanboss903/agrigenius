@@ -9,11 +9,11 @@ interface UserAvatarProps {
 }
 
 const SIZE_MAP = {
-  xs: "w-6 h-6 text-[10px]",
-  sm: "w-8 h-8 text-xs",
-  md: "w-10 h-10 text-sm",
-  lg: "w-14 h-14 text-lg",
-  xl: "w-20 h-20 text-2xl",
+  xs: "w-6 h-6",
+  sm: "w-8 h-8",
+  md: "w-10 h-10",
+  lg: "w-14 h-14",
+  xl: "w-20 h-20",
 };
 
 export default function UserAvatar({
@@ -23,18 +23,10 @@ export default function UserAvatar({
   className = "",
   showBadge = false,
 }: UserAvatarProps) {
-  // If a legitimate custom photo URL is provided (and not the mock samuel placeholder)
   const hasValidCustomPhoto =
     imageUrl &&
     !imageUrl.includes("profile_samuel.png") &&
     (imageUrl.startsWith("http") || imageUrl.startsWith("data:") || imageUrl.startsWith("/api/scans/media"));
-
-  const initials = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("") || "F";
 
   const sizeClass = SIZE_MAP[size] || SIZE_MAP.md;
 
@@ -47,8 +39,13 @@ export default function UserAvatar({
           className="w-full h-full rounded-full object-cover shadow-2xs border border-forest-600/20"
         />
       ) : (
-        <div className="w-full h-full rounded-full bg-gradient-to-br from-forest-800 via-forest-900 to-forest-950 text-white font-extrabold flex items-center justify-center shadow-2xs border border-emerald-500/30 select-none">
-          <span className="tracking-tight">{initials}</span>
+        /* Sleek modern AgriGenius seedling badge instead of awkward initials */
+        <div className="w-full h-full rounded-full bg-forest-800 text-emerald-300 flex items-center justify-center shadow-2xs border border-emerald-500/20 select-none">
+          <svg className="w-1/2 h-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 22v-9" />
+            <path d="M12 13C12 7.5 7.5 7 7 7c0 5.5 5 6 5 6z" />
+            <path d="M12 10c0-4.5 4.5-5 5-5 0 4.5-5 5-5 5z" />
+          </svg>
         </div>
       )}
 

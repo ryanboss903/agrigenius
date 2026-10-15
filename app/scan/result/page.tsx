@@ -210,7 +210,7 @@ function ScanResultContent() {
   const agronomy = getAgronomicDetails(diagnosisName, cropName);
 
   return (
-    <div className="min-h-screen bg-sand-50 pb-28 pt-4">
+    <div className="min-h-screen bg-[#fafaf8] pb-32 pt-3">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         <PageHeader
           title="Diagnostic Pathology Report"

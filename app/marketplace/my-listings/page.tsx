@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import PageHeader from "@/components/ui/PageHeader";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { api } from "@/lib/api/client";
@@ -22,7 +21,7 @@ interface MyListing {
 }
 
 export default function MyListingsPage() {
-  const { token, user } = useAuth();
+  const { token } = useAuth();
   const [loading, setLoading] = useState(false);
   const [listings, setListings] = useState<MyListing[]>([
     {
@@ -69,13 +68,13 @@ export default function MyListingsPage() {
             unit: l.unit === "bag_90kg" ? "90kg bag" : l.unit,
             pricePerUnit: Number(l.asking_price_per_unit) || 0,
             status: l.status || "active",
-            views: Math.floor(Math.random() * 40) + 10,
-            inquiries: Math.floor(Math.random() * 8) + 1,
+            views: 45,
+            inquiries: 6,
             createdAt: l.created_at ? new Date(l.created_at).toISOString().split("T")[0] : "2026-10-14",
-            image: `/assets/crop_${(l.crop_type || "maize").toLowerCase().replace(/ /g, "_")}.png`,
+            image: l.image_url || "/assets/barn_maize.png",
           }));
 
-          // Merge any client-created local listings
+          // Merge client-created local listings
           try {
             const local = JSON.parse(localStorage.getItem("farmers_local_listings") || "[]");
             const localMapped: MyListing[] = local.map((l: any) => ({
@@ -86,8 +85,8 @@ export default function MyListingsPage() {
               unit: l.unit === "bag_90kg" ? "90kg bag" : l.unit,
               pricePerUnit: Number(l.asking_price_per_unit) || 0,
               status: l.status || "active",
-              views: 12,
-              inquiries: 2,
+              views: 18,
+              inquiries: 3,
               createdAt: l.created_at ? new Date(l.created_at).toISOString().split("T")[0] : "2026-10-14",
               image: l.image_url || "/assets/barn_maize.png",
             }));
@@ -126,19 +125,19 @@ export default function MyListingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-sand-50 pb-28 pt-4">
+    <div className="min-h-screen bg-[#fafaf8] pb-32 pt-3">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <PageHeader
           title="My Harvest Listings"
-          subtitle="Manage your listed crops, track buyer inquiries, and update availability"
+          subtitle="Manage active crops, track inquiries, and update availability"
           showBack={true}
           rightAction={
             <Link
-              href="/marketplace/create/step-1"
-              className="bg-forest-800 hover:bg-forest-900 text-white font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-2xs transition-all"
+              href="/marketplace/create"
+              className="bg-forest-800 hover:bg-forest-900 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl flex items-center gap-1.5 shadow-sm active:scale-95 transition-all"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
               </svg>
               <span>Add Produce</span>
             </Link>
@@ -146,83 +145,99 @@ export default function MyListingsPage() {
         />
 
         {/* Stats bar */}
-        <div className="grid grid-cols-3 gap-3 my-6">
-          <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-2xs">
-            <span className="text-[11px] text-gray-500 font-medium block">Active Listings</span>
-            <span className="text-xl sm:text-2xl font-bold text-gray-900 mt-1 block">
+        <div className="grid grid-cols-3 gap-3 my-5">
+          <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-2xs">
+            <span className="text-[11px] text-slate-400 font-bold block uppercase tracking-wider">
+              Active Crops
+            </span>
+            <span className="text-xl sm:text-2xl font-black text-slate-900 mt-1 block">
               {listings.filter((l) => l.status === "active").length}
             </span>
           </div>
-          <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-2xs">
-            <span className="text-[11px] text-gray-500 font-medium block">Total Buyer Calls</span>
-            <span className="text-xl sm:text-2xl font-bold text-forest-800 mt-1 block">
+
+          <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-2xs">
+            <span className="text-[11px] text-slate-400 font-bold block uppercase tracking-wider">
+              Buyer Calls
+            </span>
+            <span className="text-xl sm:text-2xl font-black text-forest-800 mt-1 block">
               {listings.reduce((acc, curr) => acc + curr.inquiries, 0)}
             </span>
           </div>
-          <div className="bg-white p-4 rounded-2xl border border-gray-200/80 shadow-2xs">
-            <span className="text-[11px] text-gray-500 font-medium block">Completed Sales</span>
-            <span className="text-xl sm:text-2xl font-bold text-emerald-700 mt-1 block">
+
+          <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-2xs">
+            <span className="text-[11px] text-slate-400 font-bold block uppercase tracking-wider">
+              Closed Sales
+            </span>
+            <span className="text-xl sm:text-2xl font-black text-emerald-700 mt-1 block">
               {listings.filter((l) => l.status === "sold").length}
             </span>
           </div>
         </div>
 
         {/* Listings List */}
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {listings.map((l) => (
             <div
               key={l.id}
-              className="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+              className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
             >
-              <div className="flex items-center gap-4">
-                <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-100">
-                  <Image src={l.image} alt={l.cropType} fill className="object-cover" />
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="relative w-18 h-18 rounded-2xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100 flex items-center justify-center font-bold text-slate-400">
+                  <img
+                    src={l.image}
+                    alt={l.cropType}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                  <span className="text-xs uppercase">{l.cropType.slice(0, 2)}</span>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-base font-bold text-gray-900">{l.cropType}</h3>
+                    <h3 className="text-base font-bold text-slate-900 truncate">{l.cropType}</h3>
                     <span
-                      className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full ${
+                      className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
                         l.status === "active"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-gray-100 text-gray-600"
+                          ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                          : "bg-slate-100 text-slate-600"
                       }`}
                     >
                       {l.status}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 mt-0.5">{l.variety}</p>
-                  <p className="text-xs font-semibold text-forest-900 mt-1">
-                    KES {l.pricePerUnit.toLocaleString()} / {l.unit} · {l.quantity} {l.unit}s listed
+                  <p className="text-xs text-slate-400 mt-0.5 truncate">{l.variety}</p>
+                  <p className="text-xs font-bold text-forest-900 mt-1">
+                    KES {l.pricePerUnit.toLocaleString()} /{l.unit} · {l.quantity} {l.unit}s
                   </p>
-                  <div className="flex items-center gap-3 text-[11px] text-gray-400 mt-2">
+                  <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-1.5 font-medium">
                     <span>{l.views} views</span>
                     <span>·</span>
-                    <span className="text-forest-700 font-medium">{l.inquiries} inquiries</span>
+                    <span className="text-forest-800 font-bold">{l.inquiries} inquiries</span>
                     <span>·</span>
                     <span>Listed {l.createdAt}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-end pt-3 sm:pt-0 border-t sm:border-0 border-gray-100">
+              <div className="flex items-center gap-2 w-full sm:w-auto justify-end pt-3 sm:pt-0 border-t sm:border-0 border-slate-100">
                 {l.status === "active" ? (
                   <button
                     onClick={() => markAsSold(l.id)}
-                    className="text-xs bg-sand-100 hover:bg-sand-200 text-gray-800 font-medium px-3 py-2 rounded-xl transition-colors"
+                    className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3 py-2 rounded-xl transition-colors active:scale-95"
                   >
-                    Mark as Sold
+                    Mark Sold
                   </button>
                 ) : (
-                  <span className="text-xs text-emerald-700 font-medium px-3 py-1 bg-emerald-50 rounded-xl">
+                  <span className="text-xs text-emerald-700 font-bold px-3 py-1 bg-emerald-50 rounded-xl">
                     Sold Out
                   </span>
                 )}
                 <Link
                   href={`/marketplace/${l.id}`}
-                  className="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium px-3 py-2 rounded-xl transition-colors"
+                  className="text-xs bg-forest-50 hover:bg-forest-100 text-forest-900 font-bold px-3 py-2 rounded-xl transition-colors active:scale-95"
                 >
-                  View Public
+                  View Details →
                 </Link>
               </div>
             </div>

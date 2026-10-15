@@ -22,11 +22,12 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-sand-50 pb-28 pt-4">
+    <div className="min-h-screen bg-[#fafaf8] pb-32 pt-3">
       <div className="max-w-2xl mx-auto px-4 sm:px-6">
         <PageHeader
           title="Account & Farm Profile"
           subtitle="Manage your personal details, credentials, and verification status"
+          showBack={true}
         />
 
         <div className="space-y-6 mt-6">

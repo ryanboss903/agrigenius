@@ -74,7 +74,7 @@ function AssistantChatContent() {
           "For highland soils (such as Trans Nzoia and Uasin Gishu):\n\n• **At Planting**: Apply NPK 23:23:0 or DAP at 50 kg per acre (1 bag) placed 5cm away from the seed to avoid scorching.\n• **Top Dressing**: Apply CAN (Calcium Ammonium Nitrate) at 50–75 kg per acre when the maize reaches knee-height (4–6 weeks after emergence).\n• **Acidity**: Consider broadcasting 1 ton/ha of agricultural lime every 3 years if pH drops below 5.5.";
       } else if (lower.includes("price") || lower.includes("tomato") || lower.includes("market")) {
         reply =
-          "According to recent market observations recorded in Neon DB:\n\n• **Tomatoes (Grade 1 Cal-J)**: KES 4,200 – 4,800 per wooden crate in Wakulima Market (Nairobi).\n• **Dry Maize (90kg bag)**: KES 3,700 – 3,900 at farm-gate in Rift Valley.\n• **Red Onions (90kg bag)**: KES 5,200 – 5,600 due to reduced dry season supply.";
+          "According to recent market observations recorded in national wholesale indices:\n\n• **Tomatoes (Grade 1 Cal-J)**: KES 4,200 – 4,800 per wooden crate in Wakulima Market (Nairobi).\n• **Dry Maize (90kg bag)**: KES 3,700 – 3,900 at farm-gate in Rift Valley.\n• **Red Onions (90kg bag)**: KES 5,200 – 5,600 due to reduced dry season supply.";
       } else {
         reply =
           "Thank you for reaching out! Based on Kenya Agricultural & Livestock Research Organization (KALRO) standards:\n\nEnsure proper spacing, timely weeding, and soil moisture conservation through mulching. Would you like specific chemical dosages, certified seed varieties, or wholesale buyer connections for this?";
@@ -93,7 +93,7 @@ function AssistantChatContent() {
   };
 
   return (
-    <div className="min-h-screen bg-sand-50 pb-28 pt-4 flex flex-col">
+    <div className="min-h-screen bg-[#fafaf8] pb-32 pt-3 flex flex-col">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 w-full flex-1 flex flex-col">
         <PageHeader
           title="Daktari wa Shamba"

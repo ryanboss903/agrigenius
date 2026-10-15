@@ -93,7 +93,7 @@ export default function FarmAdvisoryPage() {
   }, [currentCounty]);
 
   return (
-    <div className="min-h-screen bg-sand-50 pb-28 pt-4">
+    <div className="min-h-screen bg-[#fafaf8] pb-32 pt-3">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <PageHeader

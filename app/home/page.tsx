@@ -146,12 +146,13 @@ const ACTIONS = [
 /*  DASHBOARD                                                        */
 /* ═══════════════════════════════════════════════════════════════════ */
 export default function HomePage() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const { t, language, toggleLanguage } = useThemeLanguage();
 
   const [weatherDays, setWeatherDays] = useState(WEATHER_FALLBACK);
   const [commodityPrices, setCommodityPrices] = useState(COMMODITY_FALLBACK);
   const [listings, setListings] = useState(LISTING_FALLBACK);
+  const [recentScans, setRecentScans] = useState<any[]>([]);
 
   const farmerName = user?.full_name || "Farmer";
   const firstName = farmerName.split(" ")[0];
@@ -228,12 +229,33 @@ export default function HomePage() {
       }
     }
 
+    async function loadScans() {
+      if (token) {
+        try {
+          const res = await api.scans.history(token);
+          if (res?.scans && Array.isArray(res.scans) && alive && res.scans.length > 0) {
+            setRecentScans(res.scans.slice(0, 2));
+            return;
+          }
+        } catch (e) {
+          console.warn("Scans history api error:", e);
+        }
+      }
+      try {
+        const local = JSON.parse(localStorage.getItem("farmers_scan_history") || "[]");
+        if (Array.isArray(local) && local.length > 0 && alive) {
+          setRecentScans(local.slice(0, 2));
+        }
+      } catch (e) {}
+    }
+
     loadWeather();
     loadPrices();
     loadListings();
+    loadScans();
 
     return () => { alive = false; };
-  }, [farmerCounty]);
+  }, [farmerCounty, token]);
 
   const today = weatherDays[0];
 
@@ -242,15 +264,15 @@ export default function HomePage() {
       {/* ────────────────────────── TOP HEADER ────────────────────────── */}
       <header className="sticky top-0 z-40 bg-[#fafaf8]/90 backdrop-blur-lg">
         <div className="max-w-lg mx-auto px-5 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <Link href="/profile" className="flex items-center gap-3 active:scale-95 transition-transform group">
             <UserAvatar name={farmerName} size="sm" />
             <div>
-              <p className="text-lg font-bold text-slate-900 leading-tight">
+              <p className="text-lg font-bold text-slate-900 leading-tight group-hover:text-forest-800 transition-colors">
                 {getGreeting()}, <span className="text-forest-800">{firstName}</span>
               </p>
               <p className="text-[11px] text-slate-400 font-medium">{getFormattedDate()}</p>
             </div>
-          </div>
+          </Link>
 
           <div className="flex items-center gap-2">
             {/* Language toggle */}
@@ -436,19 +458,27 @@ export default function HomePage() {
                 href={`/marketplace/${item.id}`}
                 className="flex items-center gap-3.5 p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
               >
-                <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0">
-                  <img src={item.image} alt={item.crop} className="w-full h-full object-cover" />
+                <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0 relative flex items-center justify-center font-bold text-slate-400">
+                  <img
+                    src={item.image}
+                    alt={item.crop}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                  <span className="text-xs uppercase tracking-wider">{item.crop.slice(0, 2)}</span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-slate-900 text-sm">{item.crop}</h3>
+                    <h3 className="font-bold text-slate-900 text-sm truncate">{item.crop}</h3>
                     {item.verified && (
                       <svg className="w-3.5 h-3.5 text-emerald-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                       </svg>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-400 truncate">{item.variety} — {item.county}</p>
+                  <p className="text-[11px] text-slate-400 truncate">{item.variety ? `${item.variety} · ` : ""}{item.county}</p>
                   <p className="text-xs font-bold text-forest-800 mt-0.5">
                     KES {item.price.toLocaleString()}<span className="text-slate-400 font-normal">/{item.unit}</span>
                   </p>
@@ -474,39 +504,79 @@ export default function HomePage() {
           </div>
 
           <div className="space-y-2.5">
-            <Link
-              href="/scan/result?crop=maize"
-              className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
-            >
-              <div className="w-11 h-11 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100">
-                <img src="/assets/scan_mln.png" alt="Maize scan" className="w-full h-full object-cover" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="font-bold text-xs text-slate-900">Maize Leaf Infection</h3>
-                  <span className="text-[10px] font-bold bg-red-50 text-red-700 px-1.5 py-0.5 rounded-md">High</span>
+            {recentScans.length > 0 ? (
+              recentScans.map((scan) => {
+                const confPercent = Math.round((scan.confidence_score || scan.confidence || 0.9) * 100);
+                const isHigh = confPercent >= 90;
+                return (
+                  <Link
+                    key={scan.id}
+                    href={`/scan/result?id=${scan.id}&crop=${encodeURIComponent(scan.crop_type || scan.crop || "crop")}`}
+                    className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
+                  >
+                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100 relative flex items-center justify-center font-bold text-slate-400">
+                      {scan.image_url ? (
+                        <img
+                          src={scan.image_url}
+                          alt={scan.diagnosis || "Scan"}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      ) : null}
+                      <span className="text-xs uppercase">🔬</span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <h3 className="font-bold text-xs text-slate-900 truncate">
+                          {scan.diagnosis || scan.disease_name || "Leaf Diagnosis"}
+                        </h3>
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                            isHigh ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"
+                          }`}
+                        >
+                          {confPercent}% Match
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                        {scan.crop_type || "Crop"} · {scan.created_at ? new Date(scan.created_at).toLocaleDateString("en-KE", { month: "short", day: "numeric" }) : "Today"}
+                      </p>
+                    </div>
+                    <svg className="w-4 h-4 text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </Link>
+                );
+              })
+            ) : (
+              <Link
+                href="/scan"
+                className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-white border border-dashed border-slate-300 hover:border-forest-600 active:scale-[0.99] transition-all group"
+              >
+                <div className="w-11 h-11 rounded-xl bg-forest-50 text-forest-800 flex items-center justify-center shrink-0">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+                    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+                    <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+                    <circle cx="12" cy="12" r="3.5" />
+                  </svg>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-0.5">Maize Lethal Necrosis — 96.8% match</p>
-              </div>
-              <svg className="w-4 h-4 text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
-            </Link>
-
-            <Link
-              href="/scan/result?crop=tomato"
-              className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-md active:scale-[0.99] transition-all"
-            >
-              <div className="w-11 h-11 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100">
-                <img src="/assets/scan_blight.png" alt="Tomato scan" className="w-full h-full object-cover" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <h3 className="font-bold text-xs text-slate-900">Tomato Late Blight</h3>
-                  <span className="text-[10px] font-bold bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded-md">Moderate</span>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-bold text-xs text-slate-900 group-hover:text-forest-800 transition-colors">
+                    {language === "en" ? "Diagnose a Crop" : "Chunguza Zao"}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    {language === "en" ? "Scan leaves with AI for instant disease detection" : "Piga picha jani kwa AI kupata utambuzi wa papo hapo"}
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-0.5">Phytophthora infestans — 94.2% match</p>
-              </div>
-              <svg className="w-4 h-4 text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
-            </Link>
+                <span className="text-xs font-bold text-forest-800 shrink-0">
+                  {language === "en" ? "Scan Now →" : "Anza →"}
+                </span>
+              </Link>
+            )}
           </div>
         </section>
       </main>

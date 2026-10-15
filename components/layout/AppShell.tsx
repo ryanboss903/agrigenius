@@ -1,21 +1,19 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useAuth } from "@/lib/auth/AuthContext";
 import MobileBottomNav from "@/components/navigation/MobileBottomNav";
 
-const NO_SHELL_ROUTES = ["/splash", "/login", "/signup", "/onboarding"];
+// Only hide bottom nav on pure fullscreen auth & onboarding flows
+const FULLSCREEN_ROUTES = ["/splash", "/login", "/signup", "/onboarding"];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { isAuthenticated } = useAuth();
 
-  const hideShell =
-    NO_SHELL_ROUTES.some((r) => pathname.startsWith(r)) ||
+  const isFullscreen =
     pathname === "/" ||
-    !isAuthenticated;
+    FULLSCREEN_ROUTES.some((r) => pathname.startsWith(r));
 
-  if (hideShell) {
+  if (isFullscreen) {
     return <main className="min-h-dvh">{children}</main>;
   }
 

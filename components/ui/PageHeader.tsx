@@ -6,6 +6,7 @@ interface PageHeaderProps {
   title: string;
   subtitle?: string;
   showBack?: boolean;
+  onBack?: () => void;
   rightAction?: React.ReactNode;
 }
 
@@ -13,33 +14,52 @@ export default function PageHeader({
   title,
   subtitle,
   showBack = false,
+  onBack,
   rightAction,
 }: PageHeaderProps) {
   const router = useRouter();
 
+  const handleBack = () => {
+    if (onBack) {
+      onBack();
+    } else {
+      router.back();
+    }
+  };
+
   return (
-    <div className="flex items-center justify-between px-5 pt-4 pb-3 md:px-0 md:pt-0 md:pb-4">
-      <div className="flex items-center gap-3">
+    <div className="flex items-center justify-between px-4 sm:px-0 py-3.5 mb-2">
+      <div className="flex items-center gap-3 min-w-0">
         {showBack && (
           <button
-            onClick={() => router.back()}
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 transition-colors -ml-1"
+            onClick={handleBack}
+            className="w-10 h-10 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-2xs hover:shadow-xs hover:bg-slate-50 text-slate-700 flex items-center justify-center shrink-0 active:scale-95 transition-all"
+            aria-label="Go back"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
         )}
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-sm text-slate-500 mt-0.5">{subtitle}</p>
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">{subtitle}</p>
           )}
         </div>
       </div>
-      {rightAction && <div>{rightAction}</div>}
+      {rightAction && <div className="shrink-0">{rightAction}</div>}
     </div>
   );
 }
