@@ -1,64 +1,73 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useAuth } from "@/lib/auth/AuthContext";
+import SplashPage from "@/app/splash/page";
 
 export default function RootPage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
-  const [showFallback, setShowFallback] = useState(false);
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   useEffect(() => {
-    if (isLoading) return;
-    const target = isAuthenticated ? "/home" : "/splash";
-    router.replace(target);
-
-    // Hard fallback if client router navigation stalls
-    const timeout = setTimeout(() => {
-      if (typeof window !== "undefined") {
-        window.location.replace(target);
+    if (!isLoading && isAuthenticated) {
+      if (user?.onboarding_completed) {
+        router.replace("/home");
+      } else {
+        router.replace("/onboarding");
       }
-    }, 1200);
+    }
+  }, [isAuthenticated, isLoading, user, router]);
 
-    return () => clearTimeout(timeout);
-  }, [isAuthenticated, isLoading, router]);
+  // While resolving session, show the official AgriGenius preloader
+  if (isLoading) {
+    return (
+      <div className="min-h-dvh flex flex-col items-center justify-center bg-[#f8fafc] dark:bg-slate-950 px-6 select-none transition-colors duration-200">
+        <div className="relative flex flex-col items-center text-center">
+          {/* Subtle Ambient Glow */}
+          <div className="absolute w-36 h-36 rounded-full bg-emerald-500/15 blur-2xl -z-10 animate-pulse" />
 
-  // Show manual fallback after 2s so user is NEVER stuck infinitely
-  useEffect(() => {
-    const timer = setTimeout(() => setShowFallback(true), 2000);
-    return () => clearTimeout(timer);
-  }, []);
+          {/* AgriGenius Sprout Emblem */}
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#166534] via-[#14532d] to-[#052e16] text-white flex items-center justify-center shadow-xl shadow-emerald-950/20 ring-1 ring-emerald-500/20 mb-4 animate-scale-in">
+            <svg
+              width="30"
+              height="30"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="text-emerald-300"
+            >
+              <path d="M12 22v-9" />
+              <path d="M12 13C12 7.5 7.5 7 7 7c0 5.5 5 6 5 6z" />
+              <path d="M12 10c0-4.5 4.5-5 5-5 0 4.5-5 5-5 5z" />
+            </svg>
+          </div>
 
-  return (
-    <div className="min-h-dvh flex flex-col items-center justify-center bg-white px-6 text-center">
-      {/* Brand logo & spinner */}
-      <div className="w-14 h-14 rounded-2xl bg-forest-800 text-white flex items-center justify-center font-bold text-xl shadow-lg mb-4">
-        🌱
-      </div>
+          {/* Brand Wordmark & Single Unified Tagline */}
+          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white font-display">
+            AgriGenius
+          </h1>
+          <p className="text-xs font-semibold tracking-wide text-emerald-800 dark:text-emerald-400 mt-1 uppercase font-mono">
+            Farm Beyond Your Limits
+          </p>
 
-      <div className="w-8 h-8 rounded-full border-3 border-forest-800 border-t-transparent animate-spin mb-4" />
-
-      <p className="text-sm font-bold text-gray-900 font-display">
-        Loading AgriGenius...
-      </p>
-      <p className="text-xs text-gray-500 mt-1">
-        Calibrating farm intelligence
-      </p>
-
-      {showFallback && (
-        <div className="mt-6 pt-4 border-t border-gray-100 animate-fade-in">
-          <p className="text-xs text-gray-500 mb-3">Taking longer than usual?</p>
-          <Link
-            href="/splash"
-            className="inline-flex items-center gap-2 bg-forest-800 text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-xs hover:bg-forest-900 transition-all"
-          >
-            <span>Continue to Welcome Page</span>
-            <span>→</span>
-          </Link>
+          {/* Minimal Skeleton Progress Shimmer */}
+          <div className="w-40 h-1 bg-slate-200 dark:bg-slate-800 rounded-full mt-6 overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-emerald-600 via-emerald-400 to-teal-400 rounded-full animate-progress" />
+          </div>
         </div>
-      )}
-    </div>
-  );
+      </div>
+    );
+  }
+
+  // If authenticated and ready, the router redirects to /home
+  if (isAuthenticated) {
+    return null;
+  }
+
+  // Unauthenticated visitors land straight into the Welcome Splash experience
+  return <SplashPage />;
 }

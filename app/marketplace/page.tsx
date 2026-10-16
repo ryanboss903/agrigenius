@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api/client";
 import { KENYA_COUNTIES } from "@/lib/data/crops";
+import { MarketplaceSkeleton } from "@/components/ui/Skeleton";
 
 interface ProduceListing {
   id: string;
@@ -115,7 +116,7 @@ const BASELINE_LISTINGS: ProduceListing[] = [
 export default function MarketplacePage() {
   const [listings, setListings] = useState<ProduceListing[]>(BASELINE_LISTINGS);
   const [marketPrices, setMarketPrices] = useState<MarketPrice[]>(DEFAULT_MARKET_PRICES);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"all" | "sell" | "demand">("all");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -461,14 +462,10 @@ export default function MarketplacePage() {
 
         {/* ────────────────────────── LISTINGS GRID ────────────────────────── */}
         <section>
-          {loading && (
-            <div className="py-12 text-center">
-              <div className="w-8 h-8 border-3 border-forest-800 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-              <p className="text-xs text-slate-400 font-medium">Refreshing produce listings...</p>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {loading ? (
+            <MarketplaceSkeleton />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredListings.map((item) => (
               <Link
                 key={item.id}
@@ -573,6 +570,7 @@ export default function MarketplacePage() {
               </Link>
             ))}
           </div>
+          )}
 
           {filteredListings.length === 0 && !loading && (
             <div className="text-center py-16 bg-white rounded-3xl border border-slate-200/80 mt-4 p-6">

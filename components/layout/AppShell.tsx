@@ -2,8 +2,9 @@
 
 import { usePathname } from "next/navigation";
 import MobileBottomNav from "@/components/navigation/MobileBottomNav";
+import DesktopNav from "@/components/navigation/DesktopNav";
 
-// Only hide bottom nav on pure fullscreen auth & onboarding flows
+// Only hide navigation bars on pure fullscreen auth & onboarding flows
 const FULLSCREEN_ROUTES = ["/splash", "/login", "/signup", "/onboarding"];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -18,9 +19,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <>
-      <main className="min-h-dvh pb-24">{children}</main>
+    <div className="min-h-dvh flex flex-col bg-[#fafaf8] dark:bg-slate-950 transition-colors duration-200">
+      {/* Desktop & Tablet Top Navigation */}
+      <DesktopNav />
+
+      {/* Main Content Area: padded for top desktop bar and floating mobile bottom dock */}
+      <main className="flex-1 pb-28 md:pb-12 md:pt-16 w-full">
+        {children}
+      </main>
+
+      {/* Mobile Floating Bottom Dock */}
       <MobileBottomNav />
-    </>
+    </div>
   );
 }

@@ -48,6 +48,7 @@ const AuthContext = createContext<AuthState | undefined>(undefined);
 
 const PUBLIC_ROUTES = ["/splash", "/login", "/signup"];
 const TOKEN_KEY = "agrigenius_token";
+const USER_KEY = "agrigenius_user";
 const LEGACY_TOKEN_KEY = "farmers_ai_token";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -57,50 +58,103 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  // Load session from localStorage on mount (supports agrigenius_token and legacy token)
+  // 1. Immediately restore session from localStorage on initial load
   useEffect(() => {
-    const stored = localStorage.getItem(TOKEN_KEY) || localStorage.getItem(LEGACY_TOKEN_KEY);
-    if (stored) {
-      setToken(stored);
-      api.auth
-        .me(stored)
-        .then((data) => {
-          setUser(data.user);
-        })
-        .catch(() => {
-          localStorage.removeItem(TOKEN_KEY);
-          localStorage.removeItem(LEGACY_TOKEN_KEY);
-          setToken(null);
-        })
-        .finally(() => setIsLoading(false));
-    } else {
+    try {
+      const storedToken =
+        localStorage.getItem(TOKEN_KEY) || localStorage.getItem(LEGACY_TOKEN_KEY);
+      const storedUserRaw = localStorage.getItem(USER_KEY);
+
+      if (storedToken) {
+        setToken(storedToken);
+
+        if (storedUserRaw) {
+          try {
+            const parsedUser = JSON.parse(storedUserRaw);
+            if (parsedUser && parsedUser.id) {
+              setUser(parsedUser);
+            }
+          } catch (e) {
+            console.warn("Failed to parse cached user:", e);
+          }
+        }
+
+        // Silent background validation - NEVER log the user out due to offline/network issues
+        api.auth
+          .me(storedToken)
+          .then((data) => {
+            if (data?.user) {
+              setUser(data.user);
+              localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+            }
+          })
+          .catch((err: any) => {
+            // Only invalidate if the server explicitly responded with HTTP 401 Unauthorized
+            if (err?.status === 401) {
+              console.warn("Session expired on server (401), logging out.");
+              localStorage.removeItem(TOKEN_KEY);
+              localStorage.removeItem(USER_KEY);
+              localStorage.removeItem(LEGACY_TOKEN_KEY);
+              setToken(null);
+              setUser(null);
+            } else {
+              // Network/offline error: Keep session alive!
+              console.info("Offline/local mode: keeping active session.");
+            }
+          })
+          .finally(() => {
+            setIsLoading(false);
+          });
+      } else {
+        setIsLoading(false);
+      }
+    } catch {
       setIsLoading(false);
     }
   }, []);
 
-  // Route protection: unauthenticated → /login, authenticated but not onboarded → /onboarding
+  // 2. Persistent Route Redirection
   useEffect(() => {
     if (isLoading) return;
+
     const isPublic = PUBLIC_ROUTES.some(
       (r) => pathname === r || pathname === "/"
     );
+
+    // If unauthenticated and on a protected screen, send to /login
     if (!token && !isPublic) {
       router.replace("/login");
       return;
     }
-    // Once logged in, push to onboarding if not completed yet
-    if (token && user && !user.onboarding_completed && pathname !== "/onboarding") {
-      router.replace("/onboarding");
+
+    // If authenticated and visiting root / or splash / login / signup, go straight to /home
+    if (token && user) {
+      if (pathname === "/" || pathname === "/splash" || pathname === "/login" || pathname === "/signup") {
+        if (user.onboarding_completed) {
+          router.replace("/home");
+        } else {
+          router.replace("/onboarding");
+        }
+        return;
+      }
+
+      // If user hasn't completed onboarding yet, ensure they complete it
+      if (!user.onboarding_completed && pathname !== "/onboarding") {
+        router.replace("/onboarding");
+      }
     }
-  }, [token, isLoading, pathname, router, user]);
+  }, [token, user, isLoading, pathname, router]);
 
   const login = useCallback(
     async (phone_number: string, password: string) => {
       const data = await api.auth.login({ phone_number, password });
       localStorage.setItem(TOKEN_KEY, data.token);
+      if (data.user) {
+        localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+      }
       setToken(data.token);
       setUser(data.user);
-      // If farmer hasn't completed onboarding yet, send them there first
+
       if (data.user?.onboarding_completed) {
         router.replace("/home");
       } else {
@@ -120,6 +174,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }) => {
       const data = await api.auth.signup(body);
       localStorage.setItem(TOKEN_KEY, data.token);
+      if (data.user) {
+        localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+      }
       setToken(data.token);
       setUser(data.user);
       router.replace("/onboarding");
@@ -129,6 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
     localStorage.removeItem(LEGACY_TOKEN_KEY);
     setToken(null);
     setUser(null);
@@ -136,7 +194,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   const updateUser = useCallback((updates: Partial<User>) => {
-    setUser((prev) => (prev ? { ...prev, ...updates } : null));
+    setUser((prev) => {
+      if (!prev) return null;
+      const updated = { ...prev, ...updates };
+      localStorage.setItem(USER_KEY, JSON.stringify(updated));
+      return updated;
+    });
   }, []);
 
   return (

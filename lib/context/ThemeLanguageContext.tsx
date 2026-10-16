@@ -18,9 +18,9 @@ interface ThemeLanguageContextType {
 const DICTIONARY: Record<string, { en: string; sw: string }> = {
   // Brand & slogans
   brandName: { en: "AgriGenius", sw: "AgriGenius" },
-  catchphrase: { en: "Next-Gen Smart Farming", sw: "Kilimo Bora Chenye Akili Bandia" },
-  heroTitle1: { en: "Farm Beyond", sw: "Lima Kwa" },
-  heroTitle2: { en: "The Limits", sw: "Ufanisi Zaidi" },
+  catchphrase: { en: "Farm Beyond Your Limits", sw: "Lima Zaidi ya Mipaka Yako" },
+  heroTitle1: { en: "Farm Beyond", sw: "Lima Zaidi" },
+  heroTitle2: { en: "Your Limits", sw: "Ya Mipaka Yako" },
   heroSubtitle: {
     en: "Connect with verified buyers, diagnose crop diseases instantly with on-device AI, and access real-time market prices across Kenya.",
     sw: "Ungana na wanunuzi walioidhinishwa, tambua magonjwa ya mimea kwa AI ya papo hapo, na upate bei halisi za soko kote nchini Kenya.",

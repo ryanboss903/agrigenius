@@ -45,12 +45,12 @@ export default function SplashPage() {
           {language === "en" ? (
             <>
               FARM BEYOND <br />
-              <span className="text-emerald-400">THE LIMITS.</span>
+              <span className="text-emerald-400">YOUR LIMITS.</span>
             </>
           ) : (
             <>
-              LIMA KWA <br />
-              <span className="text-emerald-400">UFANISI ZAIDI.</span>
+              LIMA ZAIDI <br />
+              <span className="text-emerald-400">YA MIPAKA YAKO.</span>
             </>
           )}
         </h1>

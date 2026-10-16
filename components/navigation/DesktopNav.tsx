@@ -10,22 +10,22 @@ import UserAvatar from "@/components/ui/UserAvatar";
 export default function DesktopNav() {
   const pathname = usePathname();
   const { user, isAuthenticated } = useAuth();
-  const { theme, toggleTheme, language, toggleLanguage, t } = useThemeLanguage();
+  const { theme, toggleTheme, language, toggleLanguage } = useThemeLanguage();
 
-  if (!isAuthenticated) return null;
   if (pathname.startsWith("/admin")) return null;
 
   const isActive = (href: string) => {
-    if (href === "/home") return pathname === "/home";
+    if (href === "/home") return pathname === "/home" || pathname === "/";
     return pathname.startsWith(href);
   };
 
+  // Exactly 5 items in the requested order: Home, Marketplace, Scan, AI Assistant, Profile
   const navLinks = [
-    { href: "/home", label: t("navDashboard") },
-    { href: "/marketplace", label: t("navMarket") },
-    { href: "/scan", label: t("navCropScanner") },
-    { href: "/assistant", label: t("navAIAssistant") },
-    { href: "/farm", label: t("navMyFarm") },
+    { href: "/home", label: language === "en" ? "Home" : "Nyumbani" },
+    { href: "/marketplace", label: language === "en" ? "Marketplace" : "Soko" },
+    { href: "/scan", label: language === "en" ? "Crop Scanner" : "Pima Mazao", isCenter: true },
+    { href: "/assistant", label: language === "en" ? "AI Assistant" : "Msaidizi AI" },
+    { href: "/profile", label: language === "en" ? "Profile" : "Wasifu" },
   ];
 
   return (
@@ -34,12 +34,20 @@ export default function DesktopNav() {
         {/* Left: Brand & Location */}
         <div className="flex items-center gap-5">
           <Link href="/home" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#166534] via-[#134e36] to-[#052e16] flex items-center justify-center text-white shadow-2xs ring-1 ring-emerald-500/30 group-hover:scale-105 transition-transform">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M7 20h10" />
-                <path d="M10 20c5.5-2.5.8-6.4 3-10" />
-                <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" />
-                <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" />
+            <div className="w-9 h-9 rounded-xl bg-[#14532d] flex items-center justify-center text-white shadow-2xs group-hover:scale-105 transition-transform">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 22v-9" />
+                <path d="M12 13C12 7.5 7.5 7 7 7c0 5.5 5 6 5 6z" />
+                <path d="M12 10c0-4.5 4.5-5 5-5 0 4.5-5 5-5 5z" />
               </svg>
             </div>
             <div className="flex items-center gap-1.5">
@@ -52,10 +60,10 @@ export default function DesktopNav() {
             </div>
           </Link>
 
-          <LocationPill />
+          {isAuthenticated && <LocationPill />}
         </div>
 
-        {/* Center: Navigation Links */}
+        {/* Center: Navigation Links (Home, Marketplace, Scan, AI Assistant, Profile) */}
         <nav className="flex items-center gap-1">
           {navLinks.map((item) => {
             const active = isActive(item.href);
@@ -63,12 +71,15 @@ export default function DesktopNav() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`px-3.5 py-2 rounded-xl text-sm font-bold transition-all duration-200 ${
+                className={`px-3.5 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex items-center gap-1.5 ${
                   active
-                    ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 shadow-2xs"
+                    ? "bg-emerald-50 dark:bg-emerald-950/40 text-[#14532d] dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60 shadow-2xs"
                     : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/60 dark:hover:bg-slate-800/60"
                 }`}
               >
+                {item.isCenter && (
+                  <span className="w-2 h-2 rounded-full bg-[#14532d] dark:bg-emerald-400 animate-pulse" />
+                )}
                 {item.label}
               </Link>
             );
@@ -128,20 +139,29 @@ export default function DesktopNav() {
           </Link>
 
           {/* Profile badge with dynamic initials */}
-          <Link
-            href="/profile"
-            className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
-          >
-            <UserAvatar name={user?.full_name || "Farmer"} size="sm" showBadge={user?.verified} />
-            <div className="text-left hidden lg:block">
-              <span className="text-xs font-bold text-slate-900 dark:text-white block max-w-[120px] truncate leading-tight">
-                {user?.full_name || "Farmer"}
-              </span>
-              <span className="text-[10px] text-slate-400 capitalize block">
-                {user?.role || "Member"}
-              </span>
-            </div>
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              href="/profile"
+              className="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
+            >
+              <UserAvatar name={user?.full_name || "Farmer"} size="sm" showBadge={user?.verified} />
+              <div className="text-left hidden lg:block">
+                <span className="text-xs font-bold text-slate-900 dark:text-white block max-w-[120px] truncate leading-tight">
+                  {user?.full_name || "Farmer"}
+                </span>
+                <span className="text-[10px] text-slate-400 capitalize block">
+                  {user?.role || "Member"}
+                </span>
+              </div>
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="px-4 py-1.5 rounded-xl bg-[#14532d] hover:bg-[#0f4023] text-white text-xs font-bold transition-all shadow-xs"
+            >
+              Sign In
+            </Link>
+          )}
         </div>
       </div>
     </header>

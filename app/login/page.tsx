@@ -52,31 +52,22 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-slate-950 flex flex-col justify-between relative overflow-hidden transition-colors duration-200">
-      {/* Top Photographic Header */}
-      <div className="relative w-full h-52 sm:h-60 overflow-hidden">
-        <img
-          src="/assets/agrigenius_header.jpg"
-          alt="AgriGenius Farm Canopy"
-          className="w-full h-full object-cover object-center filter brightness-[0.78] contrast-[1.1]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/85" />
+    <div className="min-h-dvh bg-[#fafaf8] dark:bg-slate-950 flex flex-col justify-between select-none transition-colors duration-200">
+      {/* Top Navbar: Consistent with Dashboard */}
+      <InstagramHeader variant="glass" />
 
-        {/* Top Instagram-Style Navbar */}
-        <div className="absolute top-0 left-0 right-0 z-20 pt-1 sm:pt-2">
-          <InstagramHeader variant="hero" />
-        </div>
-      </div>
-
-      {/* Main Card Sheet with generous rounded top */}
-      <div className="flex-1 -mt-8 relative z-20 bg-white dark:bg-slate-900 rounded-t-[32px] px-6 sm:px-8 pt-7 pb-10 flex flex-col justify-between shadow-2xl border-t border-slate-100 dark:border-slate-800 transition-colors duration-200">
-        <div className="max-w-sm mx-auto w-full">
+      {/* Main Content Area */}
+      <div className="flex-1 flex items-center justify-center px-4 py-8">
+        <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
           {/* Header titles */}
-          <div className="text-center mb-7">
+          <div className="text-center mb-6">
+            <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-emerald-700 dark:text-emerald-400 font-mono block mb-1">
+              Farm Beyond Your Limits
+            </span>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-display">
               {t("welcomeBack")}
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-1.5 leading-relaxed">
+            <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-1 leading-relaxed">
               {t("welcomeSubtitle")}
             </p>
           </div>
@@ -97,11 +88,11 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Phone Number Field */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5 pl-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 pl-1">
                 {language === "en" ? "Phone Number" : "Nambari ya Simu"}
               </label>
-              <div className="flex rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-transparent focus-within:border-emerald-600 focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all overflow-hidden">
-                <div className="px-3.5 py-3.5 bg-slate-200/60 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center gap-1.5 select-none shrink-0 border-r border-slate-200 dark:border-slate-700">
+              <div className="flex rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus-within:border-[#14532d] focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all overflow-hidden">
+                <div className="px-3.5 py-3.5 bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center gap-1.5 select-none shrink-0 border-r border-slate-200 dark:border-slate-700">
                   <span>🇰🇪</span>
                   <span className="font-mono text-slate-900 dark:text-white">+254</span>
                 </div>
@@ -119,33 +110,32 @@ export default function LoginPage() {
 
             {/* Password Field */}
             <div>
-              <div className="flex items-center justify-between mb-1.5 pl-1 pr-1">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <div className="flex items-center justify-between mb-1.5 pl-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {language === "en" ? "Password" : "Nenosiri"}
                 </label>
-                <button
-                  type="button"
-                  onClick={() => alert("Password reset via SMS OTP is available for registered Kenyan phone numbers.")}
-                  className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline transition-colors"
+                <Link
+                  href="/assistant?q=How can I reset my password?"
+                  className="text-[11px] font-semibold text-[#14532d] dark:text-emerald-400 hover:underline"
                 >
-                  {language === "en" ? "Forgot Password?" : "Umesahau Nenosiri?"}
-                </button>
+                  {language === "en" ? "Forgot?" : "Umesahau?"}
+                </Link>
               </div>
-
-              <div className="relative flex items-center rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-transparent focus-within:border-emerald-600 focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
+              <div className="relative rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus-within:border-[#14532d] focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all overflow-hidden">
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full bg-transparent px-4 py-3.5 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none pr-10"
+                  placeholder="••••••••"
+                  className="w-full bg-transparent px-4 py-3.5 pr-12 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
                   autoComplete="current-password"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 transition-colors"
+                  aria-label="Toggle password visibility"
                 >
                   {showPassword ? (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -162,50 +152,54 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Primary Login Button */}
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#134e36] hover:bg-[#0f3e2b] dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-[0.98] text-white py-4 rounded-full font-extrabold text-[15px] shadow-lg shadow-emerald-950/20 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {loading ? (
-                  <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>{language === "en" ? "Signing In..." : "Inaingia..."}</span>
-                  </>
-                ) : (
-                  <span>{t("login")}</span>
-                )}
-              </button>
-            </div>
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#14532d] hover:bg-[#0f4023] disabled:opacity-60 text-white font-bold py-4 rounded-2xl shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2 mt-2"
+            >
+              {loading ? (
+                <>
+                  <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                  <span>{language === "en" ? "Signing In..." : "Inaingia..."}</span>
+                </>
+              ) : (
+                <span>{t("signIn")}</span>
+              )}
+            </button>
           </form>
 
-          {/* One-click Demo Farmer Account Button */}
-          <div className="mt-7 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-3">
+          {/* Quick Demo Access Button */}
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
             <button
               type="button"
               onClick={() => {
                 setPhone("712345678");
-                setPassword("demo1234");
+                setPassword("demo123");
               }}
-              className="w-full py-3.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-xs"
+              className="text-xs font-semibold text-emerald-800 dark:text-emerald-400 hover:underline font-mono"
             >
-              <span>⚡ {language === "en" ? "Use Demo Farmer Account" : "Tumia Akaunti ya Jaribio"}</span>
+              {language === "en" ? "Fill Demo Credentials (712 345 678)" : "Jaza Taarifa za Majaribio"}
             </button>
           </div>
-        </div>
 
-        {/* Bottom Switcher */}
-        <div className="text-center pt-5 max-w-sm mx-auto w-full">
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            {language === "en" ? "Don't have an account yet? " : "Huna akaunti bado? "}
-            <Link href="/signup" className="font-extrabold text-emerald-800 dark:text-emerald-400 hover:underline">
-              {t("signup")}
+          {/* Link to Signup */}
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-5">
+            {language === "en" ? "Don't have an account?" : "Huna akaunti bado?"}{" "}
+            <Link
+              href="/signup"
+              className="font-bold text-[#14532d] dark:text-emerald-400 hover:underline ml-1"
+            >
+              {language === "en" ? "Create Account" : "Fungua Akaunti"}
             </Link>
           </p>
         </div>
       </div>
+
+      {/* Footer */}
+      <footer className="py-4 text-center text-xs text-slate-400 font-mono">
+        AgriGenius Kenya • Farm Beyond Your Limits
+      </footer>
     </div>
   );
 }

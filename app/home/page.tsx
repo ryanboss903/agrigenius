@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useThemeLanguage } from "@/lib/context/ThemeLanguageContext";
 import { api } from "@/lib/api/client";
 import UserAvatar from "@/components/ui/UserAvatar";
+import { HomeSkeleton } from "@/components/ui/Skeleton";
 
 /* ─── Fallback data ──────────────────────────────────────────────── */
 
@@ -62,6 +63,48 @@ const LISTING_FALLBACK = [
   { id: "lst-3", crop: "Onions", variety: "Red Creole Cured", quantity: 80, unit: "90kg bag", price: 5200, county: "Kajiado", farmer: "Daniel Ole Metito", verified: true, image: "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=600&q=80" },
 ];
 
+/* ─── Soil & Farm Regional Data ────────────────────────────────────── */
+
+const SOIL_REGIONAL_DATA: Record<string, any> = {
+  "Trans Nzoia": {
+    soilType: "Deep Nitisols (Humic Volcanic Clay Loam)",
+    phRange: "5.8 – 6.2 (Slightly Acidic)",
+    organicMatter: "Medium–High (3.4%)",
+    drainage: "Well drained, high water-holding capacity",
+    suitableCrops: ["Maize (H614D)", "Wheat", "Beans", "Irish Potatoes", "Sunflower"],
+    fertilityGuidance:
+      "Apply agricultural lime (1.5 tons/ha) every 3 seasons. Use NPK 23:23:0 at planting (50kg/acre) and CAN for top-dressing at 6 weeks.",
+  },
+  "Kirinyaga": {
+    soilType: "Rich Volcanic Andosols & Alluvial Loam",
+    phRange: "6.0 – 6.5 (Optimal)",
+    organicMatter: "High (4.1%)",
+    drainage: "Excellent with good nutrient retention",
+    suitableCrops: ["Tomatoes", "French Beans", "Rice (Mwea)", "Coffee", "Bananas"],
+    fertilityGuidance:
+      "Supplement with compost manure (5 tons/acre) before planting. High response to foliar potassium during tomato fruit setting.",
+  },
+  "Uasin Gishu": {
+    soilType: "Ferralsols & Humic Acrisols",
+    phRange: "5.4 – 5.9 (Moderately Acidic)",
+    organicMatter: "Moderate (2.8%)",
+    drainage: "Moderate to deep",
+    suitableCrops: ["Wheat", "Maize", "Barley", "Canola", "Dairy Pasture"],
+    fertilityGuidance:
+      "Soil acidity requires agricultural calcitic lime. Use DAP or Mavuno Planting Fertilizer followed by Urea/CAN top-dressing.",
+  },
+};
+
+const DEFAULT_SOIL = {
+  soilType: "Volcanic Loam with High Mineral Base",
+  phRange: "6.0 – 6.5 (Balanced)",
+  organicMatter: "Medium (3.2%)",
+  drainage: "Well Drained",
+  suitableCrops: ["Maize", "Beans", "Vegetables", "Potatoes"],
+  fertilityGuidance:
+    "Maintain organic mulch layer. Standard DAP/NPK basal application followed by nitrogenous top dressing during vegetative vigor.",
+};
+
 /* ─── Helpers ────────────────────────────────────────────────────── */
 
 function getGreeting(): string {
@@ -117,14 +160,16 @@ const ACTIONS = [
     ),
   },
   {
-    href: "/farm",
-    label: "Weather",
-    desc: "Soil & Forecast",
-    bg: "bg-sky-50",
-    color: "text-sky-800",
+    href: "#my-farm",
+    label: "My Farm",
+    desc: "Soil & Hub",
+    bg: "bg-emerald-50",
+    color: "text-emerald-800",
     icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#075985" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z" />
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#134e36" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 22v-9" />
+        <path d="M12 13C12 7.5 7.5 7 7 7c0 5.5 5 6 5 6z" />
+        <path d="M12 10c0-4.5 4.5-5 5-5 0 4.5-5 5-5 5z" />
       </svg>
     ),
   },
@@ -153,10 +198,12 @@ export default function HomePage() {
   const [commodityPrices, setCommodityPrices] = useState(COMMODITY_FALLBACK);
   const [listings, setListings] = useState(LISTING_FALLBACK);
   const [recentScans, setRecentScans] = useState<any[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
 
   const farmerName = user?.full_name || "Farmer";
   const firstName = farmerName.split(" ")[0];
   const farmerCounty = user?.county || "Trans Nzoia";
+  const soilInfo = SOIL_REGIONAL_DATA[farmerCounty] || DEFAULT_SOIL;
 
   /* ── Fetch real data ─────────────────────────────────────────── */
   useEffect(() => {
@@ -249,10 +296,19 @@ export default function HomePage() {
       } catch (e) {}
     }
 
-    loadWeather();
-    loadPrices();
-    loadListings();
-    loadScans();
+    async function loadAll() {
+      await Promise.allSettled([
+        loadWeather(),
+        loadPrices(),
+        loadListings(),
+        loadScans(),
+      ]);
+      if (alive) {
+        setIsLoadingData(false);
+      }
+    }
+
+    loadAll();
 
     return () => { alive = false; };
   }, [farmerCounty, token]);
@@ -301,8 +357,11 @@ export default function HomePage() {
       </header>
 
       <main className="max-w-lg mx-auto px-5 space-y-5 pb-4">
-
-        {/* ────────────────── PROFILE COMPLETION BANNER ──────────────── */}
+        {isLoadingData ? (
+          <HomeSkeleton />
+        ) : (
+          <>
+            {/* ────────────────── PROFILE COMPLETION BANNER ──────────────── */}
         {user && !user.county && (
           <Link
             href="/onboarding"
@@ -437,6 +496,96 @@ export default function HomePage() {
                 </div>
               );
             })}
+          </div>
+        </section>
+
+        {/* ────────────────── MY FARM & SOIL INTELLIGENCE HUB ─────────────── */}
+        <section id="my-farm" className="scroll-mt-20 rounded-3xl bg-white border border-slate-200/80 p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-forest-800 bg-forest-50 px-2 py-0.5 rounded-md">
+                  {language === "en" ? "My Farm Intelligence" : "Shamba Langu"}
+                </span>
+                <span className="text-[10px] text-slate-400 font-mono">KALRO / KSS Profile</span>
+              </div>
+              <h2 className="text-base font-bold text-slate-900 mt-1">
+                {farmerCounty} {language === "en" ? "Soil & Agronomy Hub" : "Data za Udongo"}
+              </h2>
+            </div>
+            <Link
+              href="/assistant?q=What are the best fertilizer practices for my soil?"
+              className="text-xs font-bold text-forest-800 bg-forest-50 hover:bg-forest-100 px-3 py-1.5 rounded-xl transition-colors shrink-0"
+            >
+              Ask AI Agronomist →
+            </Link>
+          </div>
+
+          {/* Pedological Classification Banner */}
+          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+            <span className="text-[10px] font-bold text-forest-800 uppercase font-mono block">
+              Pedological Soil Type
+            </span>
+            <p className="text-sm font-bold text-slate-900 mt-0.5">{soilInfo.soilType}</p>
+            <p className="text-xs text-slate-500 mt-1 leading-snug">{soilInfo.drainage}</p>
+          </div>
+
+          {/* 4 Soil Metrics Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span className="text-[10px] text-slate-400 uppercase font-mono block">Reaction pH</span>
+              <span className="text-sm font-extrabold text-forest-900 mt-0.5 block">
+                {soilInfo.phRange.split(" ")[0]}
+              </span>
+              <span className="text-[10px] text-emerald-700 font-medium">Optimal acidity</span>
+            </div>
+
+            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span className="text-[10px] text-slate-400 uppercase font-mono block">Organic Matter</span>
+              <span className="text-sm font-extrabold text-slate-900 mt-0.5 block">
+                {soilInfo.organicMatter.split(" ")[0]}
+              </span>
+              <span className="text-[10px] text-forest-700 font-medium">Active humus</span>
+            </div>
+
+            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span className="text-[10px] text-slate-400 uppercase font-mono block">Drainage Class</span>
+              <span className="text-sm font-extrabold text-slate-900 mt-0.5 block truncate">
+                Well-Drained
+              </span>
+              <span className="text-[10px] text-slate-500 font-medium">Low waterlogging</span>
+            </div>
+
+            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span className="text-[10px] text-slate-400 uppercase font-mono block">Fertilizer Need</span>
+              <span className="text-sm font-extrabold text-slate-900 mt-0.5 block truncate">
+                Basal + CAN
+              </span>
+              <span className="text-[10px] text-amber-700 font-medium">Split dose</span>
+            </div>
+          </div>
+
+          {/* Fertility Guidance Advice */}
+          <div className="p-3 rounded-2xl bg-forest-50/60 border border-forest-100/80 text-xs text-slate-700 leading-relaxed">
+            <strong className="text-forest-900 block font-semibold mb-0.5">Recommended Field Management:</strong>
+            {soilInfo.fertilityGuidance}
+          </div>
+
+          {/* Suitable Regional Crops */}
+          <div>
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
+              Highest Yielding Regional Crops
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {soilInfo.suitableCrops.map((c: string) => (
+                <span
+                  key={c}
+                  className="text-xs font-semibold bg-slate-100 text-slate-800 px-2.5 py-1 rounded-lg border border-slate-200/60"
+                >
+                  🌱 {c}
+                </span>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -579,6 +728,8 @@ export default function HomePage() {
             )}
           </div>
         </section>
+          </>
+        )}
       </main>
     </div>
   );

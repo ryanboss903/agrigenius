@@ -61,71 +61,59 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-slate-950 flex flex-col justify-between relative overflow-hidden transition-colors duration-200">
-      {/* Top Photographic Header */}
-      <div className="relative w-full h-44 sm:h-52 overflow-hidden">
-        <img
-          src="/assets/agrigenius_header.jpg"
-          alt="AgriGenius Kenyan Farmland"
-          className="w-full h-full object-cover object-center filter brightness-[0.78] contrast-[1.1]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/85" />
+    <div className="min-h-dvh bg-[#fafaf8] dark:bg-slate-950 flex flex-col justify-between select-none transition-colors duration-200">
+      {/* Top Navbar: Consistent with Dashboard & Login */}
+      <InstagramHeader variant="glass" />
 
-        {/* Top Instagram-Style Navbar */}
-        <div className="absolute top-0 left-0 right-0 z-20 pt-1 sm:pt-2">
-          <InstagramHeader variant="hero" />
-        </div>
-      </div>
-
-      {/* Main Card Sheet with generous rounded top */}
-      <div className="flex-1 -mt-8 relative z-20 bg-white dark:bg-slate-900 rounded-t-[32px] px-6 sm:px-8 pt-7 pb-10 flex flex-col justify-between shadow-2xl border-t border-slate-100 dark:border-slate-800 transition-colors duration-200">
-        <div className="max-w-sm mx-auto w-full">
+      {/* Main Content Area */}
+      <div className="flex-1 flex items-center justify-center px-4 py-8">
+        <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
           {/* Header titles */}
           <div className="text-center mb-6">
+            <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-emerald-700 dark:text-emerald-400 font-mono block mb-1">
+              Farm Beyond Your Limits
+            </span>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-display">
-              {language === "en" ? "Create an Account" : "Fungua Akaunti"}
+              {language === "en" ? "Create Account" : "Fungua Akaunti"}
             </h1>
             <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm mt-1 leading-relaxed">
               {language === "en"
-                ? "Join Kenya's digital farm network for instant AI crop care and market access."
-                : "Jiunge na mtandao wa kilimo wa Kenya kwa matibabu ya AI ya mazao na masoko ya moja kwa moja."}
+                ? "Join thousands of Kenyan farmers and buyers trading smarter."
+                : "Jiunge na maelfu ya wakulima na wanunuzi kote nchini Kenya."}
             </p>
           </div>
 
-          {/* Role Segmented Controller */}
-          <div className="mb-5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 pl-1">
-              {language === "en" ? "I want to register as" : "Ninajiandikisha kama"}
-            </label>
-            <div className="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl">
-              <button
-                type="button"
-                onClick={() => setRole("farmer")}
-                className={`py-3 px-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 ${
-                  role === "farmer"
-                    ? "bg-[#134e36] dark:bg-emerald-600 text-white shadow-md"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-transparent"
-                }`}
-              >
-                <span>🌾 {language === "en" ? "Farmer" : "Mkulima"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole("buyer")}
-                className={`py-3 px-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 ${
-                  role === "buyer"
-                    ? "bg-[#134e36] dark:bg-emerald-600 text-white shadow-md"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-transparent"
-                }`}
-              >
-                <span>🏢 {language === "en" ? "Buyer / Miller" : "Mnunuzi"}</span>
-              </button>
-            </div>
+          {/* Role Switcher */}
+          <div className="grid grid-cols-2 gap-2.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl mb-5">
+            <button
+              type="button"
+              onClick={() => setRole("farmer")}
+              className={`py-2.5 px-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 ${
+                role === "farmer"
+                  ? "bg-white dark:bg-slate-700 text-[#14532d] dark:text-emerald-300 shadow-xs"
+                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <span>🌱</span>
+              <span>{language === "en" ? "I am a Farmer" : "Mimi ni Mkulima"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setRole("buyer")}
+              className={`py-2.5 px-3 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 ${
+                role === "buyer"
+                  ? "bg-white dark:bg-slate-700 text-[#14532d] dark:text-emerald-300 shadow-xs"
+                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <span>🏪</span>
+              <span>{language === "en" ? "I am a Buyer" : "Mimi ni Mnunuzi"}</span>
+            </button>
           </div>
 
-          {/* Error message */}
+          {/* Error Banner */}
           {error && (
-            <div className="mb-4 p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200/80 dark:border-red-900/60 rounded-2xl flex items-start gap-3 text-red-700 dark:text-red-300 text-xs">
+            <div className="mb-5 p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200/80 dark:border-red-900/60 rounded-2xl flex items-start gap-3 text-red-700 dark:text-red-300 text-xs">
               <svg className="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <circle cx="12" cy="12" r="10" />
                 <line x1="12" y1="8" x2="12" y2="12" />
@@ -136,29 +124,30 @@ export default function SignupPage() {
           )}
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-3.5">
-            {/* Full Name */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Full Name Field */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5 pl-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 pl-1">
                 {language === "en" ? "Full Name" : "Jina Kamili"}
               </label>
               <input
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Samuel Kipchumba"
-                className="w-full bg-slate-100/90 dark:bg-slate-800/90 border border-transparent focus:border-emerald-600 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-emerald-500/20 rounded-2xl px-4 py-3.5 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none transition-all"
+                placeholder="e.g. Samuel Kipchoge"
+                className="w-full rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-4 py-3.5 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#14532d] focus:ring-2 focus:ring-emerald-500/20 transition-all"
                 autoComplete="name"
+                required
               />
             </div>
 
-            {/* Phone Number */}
+            {/* Phone Number Field */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5 pl-1">
-                {language === "en" ? "Phone Number (Kenya)" : "Nambari ya Simu (Kenya)"}
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 pl-1">
+                {language === "en" ? "Phone Number (M-Pesa)" : "Nambari ya Simu"}
               </label>
-              <div className="flex rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-transparent focus-within:border-emerald-600 focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all overflow-hidden">
-                <div className="px-3.5 py-3.5 bg-slate-200/60 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center gap-1.5 select-none shrink-0 border-r border-slate-200 dark:border-slate-700">
+              <div className="flex rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus-within:border-[#14532d] focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all overflow-hidden">
+                <div className="px-3.5 py-3.5 bg-slate-100 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center gap-1.5 select-none shrink-0 border-r border-slate-200 dark:border-slate-700">
                   <span>🇰🇪</span>
                   <span className="font-mono text-slate-900 dark:text-white">+254</span>
                 </div>
@@ -174,25 +163,26 @@ export default function SignupPage() {
               </div>
             </div>
 
-            {/* Password */}
+            {/* Password Field */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5 pl-1">
-                {language === "en" ? "Password (min 6 characters)" : "Nenosiri (herufi 6 au zaidi)"}
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 pl-1">
+                {language === "en" ? "Create Password" : "Tengeneza Nenosiri"}
               </label>
-              <div className="relative flex items-center rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 border border-transparent focus-within:border-emerald-600 focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
+              <div className="relative rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus-within:border-[#14532d] focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all overflow-hidden">
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full bg-transparent px-4 py-3.5 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none pr-10"
+                  placeholder="At least 6 characters"
+                  className="w-full bg-transparent px-4 py-3.5 pr-12 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
                   autoComplete="new-password"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 transition-colors"
+                  aria-label="Toggle password visibility"
                 >
                   {showPassword ? (
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -210,35 +200,39 @@ export default function SignupPage() {
             </div>
 
             {/* Submit Button */}
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#134e36] hover:bg-[#0f3e2b] dark:bg-emerald-600 dark:hover:bg-emerald-500 active:scale-[0.98] text-white py-4 rounded-full font-extrabold text-[15px] shadow-lg shadow-emerald-950/20 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {loading ? (
-                  <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>{language === "en" ? "Creating Account..." : "Inafungua Akaunti..."}</span>
-                  </>
-                ) : (
-                  <span>{t("signup")}</span>
-                )}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#14532d] hover:bg-[#0f4023] disabled:opacity-60 text-white font-bold py-4 rounded-2xl shadow-md transition-all active:scale-[0.98] flex items-center justify-center gap-2 mt-2"
+            >
+              {loading ? (
+                <>
+                  <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                  <span>{language === "en" ? "Creating Account..." : "Inafungua..."}</span>
+                </>
+              ) : (
+                <span>{language === "en" ? "Create Free Account" : "Fungua Akaunti ya Bure"}</span>
+              )}
+            </button>
           </form>
-        </div>
 
-        {/* Bottom Switcher */}
-        <div className="text-center pt-5 max-w-sm mx-auto w-full">
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            {language === "en" ? "Already registered? " : "Tayari unayo akaunti? "}
-            <Link href="/login" className="font-extrabold text-emerald-800 dark:text-emerald-400 hover:underline">
-              {t("login")}
+          {/* Link to Login */}
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-5">
+            {language === "en" ? "Already have an account?" : "Una akaunti tayari?"}{" "}
+            <Link
+              href="/login"
+              className="font-bold text-[#14532d] dark:text-emerald-400 hover:underline ml-1"
+            >
+              {language === "en" ? "Sign In" : "Ingia"}
             </Link>
           </p>
         </div>
       </div>
+
+      {/* Footer */}
+      <footer className="py-4 text-center text-xs text-slate-400 font-mono">
+        AgriGenius Kenya • Farm Beyond Your Limits
+      </footer>
     </div>
   );
 }

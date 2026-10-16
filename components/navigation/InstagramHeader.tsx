@@ -45,8 +45,8 @@ export default function InstagramHeader({
           href={isAuthenticated ? "/home" : "/splash"}
           className="flex items-center gap-2.5 group shrink-0 active:scale-95 transition-transform"
         >
-          {/* Custom Modern Sprout Glyph */}
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#166534] via-[#134e36] to-[#052e16] flex items-center justify-center text-white shadow-sm ring-1 ring-emerald-500/30 group-hover:shadow-emerald-900/20 transition-all">
+          {/* Unified AgriGenius Leaf Glyph */}
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#14532d] flex items-center justify-center text-white shadow-2xs group-hover:scale-105 transition-transform">
             <svg
               width="18"
               height="18"
@@ -56,12 +56,10 @@ export default function InstagramHeader({
               strokeWidth="2.4"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="group-hover:scale-110 transition-transform"
             >
-              <path d="M7 20h10" />
-              <path d="M10 20c5.5-2.5.8-6.4 3-10" />
-              <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" />
-              <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" />
+              <path d="M12 22v-9" />
+              <path d="M12 13C12 7.5 7.5 7 7 7c0 5.5 5 6 5 6z" />
+              <path d="M12 10c0-4.5 4.5-5 5-5 0 4.5-5 5-5 5z" />
             </svg>
           </div>
 
@@ -79,11 +77,11 @@ export default function InstagramHeader({
 
         {/* Right Section: Language Toggle, Dark Mode Toggle & Profile Icon */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* 1. Creative Language Switcher (EN / SW) */}
+          {/* 1. Language Switcher (EN / SW) */}
           <button
             onClick={toggleLanguage}
             type="button"
-            className={`h-9 px-3 rounded-full border text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95 ${buttonBg}`}
+            className={`h-9 px-3 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95 ${buttonBg}`}
             title={`Switch to ${language === "en" ? "Kiswahili" : "English"}`}
             aria-label="Toggle Language"
           >
@@ -93,11 +91,11 @@ export default function InstagramHeader({
             </span>
           </button>
 
-          {/* 2. Sleek Dark / Light Mode Toggle Button */}
+          {/* 2. Dark / Light Mode Toggle Button */}
           <button
             onClick={toggleTheme}
             type="button"
-            className={`w-9 h-9 rounded-full border transition-all flex items-center justify-center active:scale-95 ${buttonBg}`}
+            className={`w-9 h-9 rounded-xl border transition-all flex items-center justify-center active:scale-95 ${buttonBg}`}
             title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
             aria-label="Toggle Dark Mode"
           >
