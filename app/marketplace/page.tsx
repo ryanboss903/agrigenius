@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api/client";
-import { KENYA_COUNTIES } from "@/lib/data/crops";
+import { KENYA_COUNTIES, getCropFallbackImage } from "@/lib/data/crops";
 import { MarketplaceSkeleton } from "@/components/ui/Skeleton";
 import InstagramHeader from "@/components/navigation/InstagramHeader";
 import { useThemeLanguage } from "@/lib/context/ThemeLanguageContext";
@@ -256,7 +256,7 @@ export default function MarketplacePage() {
             county: l.county || "Kenya",
             farmerName: l.farmer_name || l.farmerName || "Local Farmer",
             farmerVerified: Boolean(l.farmer_verified ?? l.farmerVerified ?? true),
-            image: l.image_url || l.image || BASELINE_LISTINGS[0].image,
+            image: l.image_url || l.image || getCropFallbackImage(l.crop_type || l.cropType),
             availableUntil: l.available_until || l.availableUntil || "2026-12-31",
             type: (l.type === "demand" ? "demand" : "sell") as "sell" | "demand",
             createdAt: l.created_at,
@@ -279,7 +279,7 @@ export default function MarketplacePage() {
             county: l.county || "Kenya",
             farmerName: l.farmer_name || "My Farm Produce",
             farmerVerified: true,
-            image: l.image_url || BASELINE_LISTINGS[0].image,
+            image: l.image_url || l.image || getCropFallbackImage(l.crop_type || l.cropType),
             availableUntil: l.available_until || "2026-12-31",
             type: (l.type === "demand" ? "demand" : "sell") as "sell" | "demand",
             createdAt: l.created_at,
@@ -617,11 +617,14 @@ export default function MarketplacePage() {
                   {/* Photo Container with Amazon-style compact ratio */}
                   <div className="relative aspect-[4/3] w-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center">
                     <img
-                      src={item.image}
+                      src={item.image || getCropFallbackImage(item.cropType)}
                       alt={item.cropType}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       onError={(e) => {
-                        e.currentTarget.style.display = "none";
+                        const fallback = getCropFallbackImage(item.cropType);
+                        if (e.currentTarget.src !== fallback) {
+                          e.currentTarget.src = fallback;
+                        }
                       }}
                     />
                     {/* Fallback decorative gradient */}

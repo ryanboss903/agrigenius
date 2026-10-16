@@ -128,3 +128,57 @@ export const LISTING_UNITS = [
   { id: "gorogoro_2kg", label: "Gorogoro (2 kg)", shortLabel: "2kg tin" },
   { id: "crate", label: "Crate", shortLabel: "crate" },
 ];
+
+export function getCropFallbackImage(cropName?: string): string {
+  if (!cropName) {
+    return "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=600&q=80";
+  }
+  const normalized = cropName.toLowerCase().trim();
+  const match = CROPS.find((c) =>
+    normalized.includes(c.name.toLowerCase()) ||
+    normalized.includes(c.id.toLowerCase()) ||
+    c.name.toLowerCase().includes(normalized) ||
+    c.varieties?.some((v) => normalized.includes(v.toLowerCase()))
+  );
+  if (match) return match.image;
+
+  if (normalized.includes("maize") || normalized.includes("corn")) {
+    return "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=600&q=80";
+  }
+  if (normalized.includes("tomato")) {
+    return "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=80";
+  }
+  if (normalized.includes("onion")) {
+    return "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=600&q=80";
+  }
+  if (normalized.includes("potato")) {
+    return "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=600&q=80";
+  }
+  if (normalized.includes("cabbage") || normalized.includes("sukuma") || normalized.includes("kale")) {
+    return "https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=600&q=80";
+  }
+  if (normalized.includes("bean")) {
+    return "https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=600&q=80";
+  }
+  if (normalized.includes("avocado")) {
+    return "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=600&q=80";
+  }
+  if (normalized.includes("banana")) {
+    return "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=600&q=80";
+  }
+  if (normalized.includes("coffee")) {
+    return "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80";
+  }
+  if (normalized.includes("tea")) {
+    return "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=600&q=80";
+  }
+  if (normalized.includes("mango")) {
+    return "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=80";
+  }
+  if (normalized.includes("watermelon")) {
+    return "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80";
+  }
+
+  return "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=600&q=80";
+}
+

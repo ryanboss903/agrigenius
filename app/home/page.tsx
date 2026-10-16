@@ -8,6 +8,7 @@ import { api } from "@/lib/api/client";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { HomeSkeleton } from "@/components/ui/Skeleton";
 import InstagramHeader from "@/components/navigation/InstagramHeader";
+import { getCropFallbackImage } from "@/lib/data/crops";
 
 /* ─── Fallback data ──────────────────────────────────────────────── */
 
@@ -268,21 +269,35 @@ export default function HomePage() {
 
     async function loadListings() {
       try {
+        let localListings: any[] = [];
+        try {
+          const stored = JSON.parse(localStorage.getItem("farmers_local_listings") || "[]");
+          if (Array.isArray(stored)) localListings = stored;
+        } catch (e) {}
+
         const res = await api.listings.getAll();
-        if (res?.listings && Array.isArray(res.listings) && alive) {
-          const mapped = res.listings.slice(0, 3).map((l: any) => ({
-            id: l.id,
-            crop: l.crop_type || l.crop,
-            variety: l.variety || "",
-            quantity: Number(l.quantity) || 50,
-            unit: l.unit === "bag_90kg" ? "90kg bag" : l.unit,
-            price: Number(l.asking_price_per_unit) || Number(l.price) || 3500,
-            county: l.county || "Trans Nzoia",
-            farmer: l.farmer_name || l.farmer || "Local Farmer",
-            verified: Boolean(l.farmer_verified ?? l.verified ?? true),
-            image: l.image_url || l.image || "/assets/barn_maize.png",
-          }));
-          if (mapped.length > 0) setListings(mapped.slice(0, 3));
+        let combined = [...localListings];
+        if (res?.listings && Array.isArray(res.listings)) {
+          combined = [...combined, ...res.listings];
+        }
+
+        if (combined.length > 0 && alive) {
+          const mapped = combined.slice(0, 3).map((l: any) => {
+            const crop = l.crop_type || l.crop || "Maize";
+            return {
+              id: l.id,
+              crop,
+              variety: l.variety || "",
+              quantity: Number(l.quantity) || 50,
+              unit: l.unit === "bag_90kg" ? "90kg bag" : l.unit,
+              price: Number(l.asking_price_per_unit) || Number(l.price) || 3500,
+              county: l.county || "Trans Nzoia",
+              farmer: l.farmer_name || l.farmer || "Local Farmer",
+              verified: Boolean(l.farmer_verified ?? l.verified ?? true),
+              image: l.image_url || l.image || getCropFallbackImage(crop),
+            };
+          });
+          setListings(mapped);
         }
       } catch (e) {
         console.warn("Offline listings:", e);
@@ -584,6 +599,31 @@ export default function HomePage() {
             {soilInfo.fertilityGuidance}
           </div>
 
+          {/* User's Registered Crops from Onboarding */}
+          {user?.crops_grown && user.crops_grown.length > 0 && (
+            <div className="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 font-mono">
+                  My Registered Crops ({user.crops_grown.length})
+                </span>
+                <Link href="/onboarding" className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
+                  Edit Crops
+                </Link>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {user.crops_grown.map((cropName: string) => (
+                  <span
+                    key={cropName}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold bg-white dark:bg-slate-800 text-emerald-900 dark:text-emerald-200 px-3 py-1.5 rounded-xl border border-emerald-300/80 dark:border-emerald-700 shadow-2xs"
+                  >
+                    <span>🌾</span>
+                    <span>{cropName}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Suitable Regional Crops */}
           <div>
             <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">
@@ -645,11 +685,14 @@ export default function HomePage() {
               >
                 <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0 relative flex items-center justify-center font-bold text-slate-400">
                   <img
-                    src={item.image}
+                    src={item.image || getCropFallbackImage(item.crop)}
                     alt={item.crop}
                     className="w-full h-full object-cover"
                     onError={(e) => {
-                      e.currentTarget.style.display = "none";
+                      const fallback = getCropFallbackImage(item.crop);
+                      if (e.currentTarget.src !== fallback) {
+                        e.currentTarget.src = fallback;
+                      }
                     }}
                   />
                   <span className="text-xs uppercase tracking-wider">{item.crop.slice(0, 2)}</span>

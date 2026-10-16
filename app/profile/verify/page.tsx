@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import PageHeader from "@/components/ui/PageHeader";
+import { useAuth } from "@/lib/auth/AuthContext";
 
 export default function VerifyProfilePage() {
   const router = useRouter();
+  const { updateUser } = useAuth();
   const [nationalId, setNationalId] = useState("");
   const [idFrontUploaded, setIdFrontUploaded] = useState(false);
   const [selfieUploaded, setSelfieUploaded] = useState(false);
@@ -17,9 +19,27 @@ export default function VerifyProfilePage() {
     e.preventDefault();
     setSubmitting(true);
     setTimeout(() => {
+      // 1. Update user profile to verified
+      updateUser({ verified: true });
+      localStorage.setItem("farmers_user_verified", "true");
+      if (nationalId) {
+        localStorage.setItem("farmers_national_id", nationalId);
+      }
+
+      // 2. Mark existing local listings as verified
+      try {
+        const local = JSON.parse(localStorage.getItem("farmers_local_listings") || "[]");
+        const updated = local.map((l: any) => ({
+          ...l,
+          farmerVerified: true,
+          farmer_verified: true,
+        }));
+        localStorage.setItem("farmers_local_listings", JSON.stringify(updated));
+      } catch (err) {}
+
       setSubmitting(false);
       setVerifiedSuccess(true);
-    }, 1800);
+    }, 1500);
   };
 
   return (

@@ -4,8 +4,19 @@ import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { api } from "@/lib/api/client";
+import { getCropFallbackImage } from "@/lib/data/crops";
 import InstagramHeader from "@/components/navigation/InstagramHeader";
 import { MyListingsSkeleton } from "@/components/ui/Skeleton";
+
+export interface LeadItem {
+  id: string;
+  buyerName: string;
+  buyerPhone: string;
+  quantity: number;
+  unit: string;
+  channel: string;
+  createdAt: string;
+}
 
 interface MyListing {
   id: string;
@@ -17,6 +28,7 @@ interface MyListing {
   status: "active" | "sold" | "expired";
   views: number;
   inquiries: number;
+  leads?: LeadItem[];
   createdAt: string;
   image: string;
 }
@@ -83,24 +95,35 @@ export default function MyListingsPage() {
       try {
         let allListings: MyListing[] = [];
 
+        // Read real metrics recorded by buyers
+        let metrics: Record<string, any> = {};
+        try {
+          metrics = JSON.parse(localStorage.getItem("farmers_listing_metrics") || "{}");
+        } catch (e) {}
+
         // 1. Fetch remote user listings if authenticated
         if (token) {
           try {
             const res = await api.listings.getMyListings(token);
             if (res && res.listings && Array.isArray(res.listings)) {
-              allListings = res.listings.map((l: any) => ({
-                id: l.id,
-                cropType: l.crop_type || l.cropType,
-                variety: l.variety || "Grade 1",
-                quantity: Number(l.quantity) || 0,
-                unit: l.unit === "bag_90kg" ? "90kg bag" : l.unit,
-                pricePerUnit: Number(l.asking_price_per_unit) || Number(l.pricePerUnit) || 0,
-                status: l.status || "active",
-                views: 45,
-                inquiries: 6,
-                createdAt: l.created_at ? new Date(l.created_at).toISOString().split("T")[0] : "2026-10-14",
-                image: l.image_url || l.image || DEFAULT_MY_LISTINGS[0].image,
-              }));
+              allListings = res.listings.map((l: any) => {
+                const metric = metrics[l.id];
+                const crop = l.crop_type || l.cropType;
+                return {
+                  id: l.id,
+                  cropType: crop,
+                  variety: l.variety || "Grade 1",
+                  quantity: Number(l.quantity) || 0,
+                  unit: l.unit === "bag_90kg" ? "90kg bag" : l.unit,
+                  pricePerUnit: Number(l.asking_price_per_unit) || Number(l.pricePerUnit) || 0,
+                  status: (l.status || "active") as "active" | "sold" | "expired",
+                  views: metric?.views !== undefined ? metric.views : 45,
+                  inquiries: metric?.inquiries !== undefined ? metric.inquiries : 6,
+                  leads: metric?.leads || [],
+                  createdAt: l.created_at ? new Date(l.created_at).toISOString().split("T")[0] : "2026-10-14",
+                  image: l.image_url || l.image || getCropFallbackImage(crop),
+                };
+              });
             }
           } catch (e) {
             console.warn("Remote my-listings error:", e);
@@ -110,25 +133,38 @@ export default function MyListingsPage() {
         // 2. Load locally created listings from browser
         try {
           const local = JSON.parse(localStorage.getItem("farmers_local_listings") || "[]");
-          const localMapped: MyListing[] = local.map((l: any, idx: number) => ({
-            id: l.id,
-            cropType: l.crop_type || l.cropType,
-            variety: l.variety || "Harvest Selection",
-            quantity: Number(l.quantity) || 0,
-            unit: l.unit === "bag_90kg" ? "90kg bag" : l.unit,
-            pricePerUnit: Number(l.asking_price_per_unit) || Number(l.pricePerUnit) || 0,
-            status: l.status || "active",
-            views: 24 + idx * 7,
-            inquiries: 3 + idx * 2,
-            createdAt: l.created_at ? new Date(l.created_at).toISOString().split("T")[0] : "2026-10-15",
-            image: l.image_url || l.image || DEFAULT_MY_LISTINGS[0].image,
-          }));
+          const localMapped: MyListing[] = local.map((l: any) => {
+            const metric = metrics[l.id];
+            const crop = l.crop_type || l.cropType;
+            return {
+              id: l.id,
+              cropType: crop,
+              variety: l.variety || "Harvest Selection",
+              quantity: Number(l.quantity) || 0,
+              unit: l.unit === "bag_90kg" ? "90kg bag" : l.unit,
+              pricePerUnit: Number(l.asking_price_per_unit) || Number(l.pricePerUnit) || 0,
+              status: l.status || "active",
+              views: metric?.views !== undefined ? metric.views : 1,
+              inquiries: metric?.inquiries !== undefined ? metric.inquiries : 0,
+              leads: metric?.leads || [],
+              createdAt: l.created_at ? new Date(l.created_at).toISOString().split("T")[0] : "2026-10-15",
+              image: l.image_url || l.image || getCropFallbackImage(crop),
+            };
+          });
           allListings = [...localMapped, ...allListings];
         } catch (e) {}
 
-        // Fallback to sample listings if user hasn't posted anything yet
+        // Fallback to sample listings if user hasn't posted anything yet, overlaying real metrics
         if (allListings.length === 0) {
-          allListings = DEFAULT_MY_LISTINGS;
+          allListings = DEFAULT_MY_LISTINGS.map((l) => {
+            const metric = metrics[l.id];
+            return {
+              ...l,
+              views: metric?.views !== undefined ? metric.views : l.views,
+              inquiries: metric?.inquiries !== undefined ? metric.inquiries : l.inquiries,
+              leads: metric?.leads || [],
+            };
+          });
         }
 
         // Deduplicate by ID
@@ -374,11 +410,14 @@ export default function MyListingsPage() {
                   <div className="flex items-center gap-3.5 min-w-0 flex-1">
                     <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200/80 flex items-center justify-center font-bold text-slate-400">
                       <img
-                        src={l.image}
+                        src={l.image || getCropFallbackImage(l.cropType)}
                         alt={l.cropType}
                         className="w-full h-full object-cover"
                         onError={(e) => {
-                          e.currentTarget.style.display = "none";
+                          const fallback = getCropFallbackImage(l.cropType);
+                          if (e.currentTarget.src !== fallback) {
+                            e.currentTarget.src = fallback;
+                          }
                         }}
                       />
                       <span className="text-xs uppercase">{l.cropType.slice(0, 2)}</span>
@@ -439,14 +478,35 @@ export default function MyListingsPage() {
                     <button
                       type="button"
                       onClick={() => deleteListing(l.id)}
-                      className="text-xs p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all active:scale-95"
-                      title="Remove Listing"
+                      className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 p-2 rounded-xl transition-colors"
+                      title="Delete Listing"
                     >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
                     </button>
                   </div>
+
+                  {/* Real Leads Drawer */}
+                  {l.leads && l.leads.length > 0 && (
+                    <div className="w-full pt-3 mt-1 border-t border-slate-100">
+                      <p className="text-[11px] font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                        Live Buyer Leads ({l.leads.length}):
+                      </p>
+                      <div className="space-y-1.5">
+                        {l.leads.slice(0, 3).map((lead) => (
+                          <div key={lead.id} className="bg-emerald-50/50 border border-emerald-100/80 rounded-xl p-2.5 flex items-center justify-between text-xs">
+                            <div>
+                              <span className="font-bold text-slate-900">{lead.buyerName}</span>
+                              <span className="text-[10px] text-emerald-800 ml-2 font-medium">via {lead.channel} · {lead.quantity} {lead.unit}s</span>
+                            </div>
+                            <span className="text-[10px] text-slate-500 font-mono">{lead.createdAt}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))
             )}

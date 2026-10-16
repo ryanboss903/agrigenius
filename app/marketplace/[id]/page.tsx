@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api/client";
+import { getCropFallbackImage } from "@/lib/data/crops";
 import UserAvatar from "@/components/ui/UserAvatar";
 import InstagramHeader from "@/components/navigation/InstagramHeader";
 import { ProduceDetailSkeleton } from "@/components/ui/Skeleton";
@@ -48,7 +49,7 @@ const FALLBACK_LISTINGS: Record<string, ListingDetail> = {
     availableUntil: "2026-11-25",
     description:
       "Harvested from ripe Highland crops in Cherangany hills. Sun-dried to certified standard moisture with zero aflatoxin contamination. Stored in hermetic bags ready for bulk transport or millers.",
-    image: "/assets/barn_maize.png",
+    image: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=1200&q=80",
     farmer: {
       name: "Samuel Kipchoge",
       phone: "+254712345678",
@@ -72,7 +73,7 @@ const FALLBACK_LISTINGS: Record<string, ListingDetail> = {
     availableUntil: "2026-10-30",
     description:
       "Vine-ripened, graded Cal-J tomatoes grown with drip irrigation. Thick-walled and ideal for fresh market distribution or wholesale retail.",
-    image: "/assets/crop_tomatoes.png",
+    image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=1200&q=80",
     farmer: {
       name: "Grace Wanjiku",
       phone: "+254722987654",
@@ -96,7 +97,7 @@ const FALLBACK_LISTINGS: Record<string, ListingDetail> = {
     availableUntil: "2026-11-05",
     description:
       "Well-cured red onions from Loitokitok plains. Excellent shelf life, dry papery skins, tight necks, ideal for traders or hotel supply.",
-    image: "/assets/red_onions.png",
+    image: "https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=1200&q=80",
     farmer: {
       name: "Daniel Ole Metito",
       phone: "+254733456789",
@@ -104,6 +105,102 @@ const FALLBACK_LISTINGS: Record<string, ListingDetail> = {
       verified: true,
       memberSince: "January 2024",
       rating: 4.9,
+    },
+  },
+  "lst-4": {
+    id: "lst-4",
+    cropType: "Hass Avocados",
+    variety: "Export Quality Large",
+    quantityAvailable: 1500,
+    unit: "kg",
+    pricePerUnit: 90,
+    grade: "Export A",
+    county: "Murang'a",
+    subcounty: "Kangema",
+    availableFrom: "2026-10-05",
+    availableUntil: "2026-11-20",
+    description:
+      "Hand-harvested mature Hass avocados with dry matter above 23%. Carefully graded, oil-rich, perfect for export packing or fresh local markets.",
+    image: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=1200&q=80",
+    farmer: {
+      name: "James Mwangi",
+      phone: "+254721654321",
+      county: "Murang'a",
+      verified: true,
+      memberSince: "April 2024",
+      rating: 4.9,
+    },
+  },
+  "lst-5": {
+    id: "lst-5",
+    cropType: "Rosecoco Beans",
+    variety: "Dry Cleaned Grade 1",
+    quantityAvailable: 45,
+    unit: "90kg bag",
+    pricePerUnit: 7800,
+    grade: "Grade 1 Cleaned",
+    county: "Machakos",
+    subcounty: "Kangundo",
+    availableFrom: "2026-10-02",
+    availableUntil: "2026-11-12",
+    description:
+      "Triple-sifted, weevil-free dry Rosecoco beans. High protein content, uniform seed size, excellent cooking qualities for schools and hotels.",
+    image: "https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=1200&q=80",
+    farmer: {
+      name: "Agnes Mutua",
+      phone: "+254728112233",
+      county: "Machakos",
+      verified: true,
+      memberSince: "May 2024",
+      rating: 4.8,
+    },
+  },
+  "lst-6": {
+    id: "lst-6",
+    cropType: "Irish Potatoes",
+    variety: "Shangi Harvest Fresh",
+    quantityAvailable: 90,
+    unit: "50kg bag",
+    pricePerUnit: 3900,
+    grade: "Grade 1 Large",
+    county: "Nyandarua",
+    subcounty: "Ol Kalou",
+    availableFrom: "2026-10-08",
+    availableUntil: "2026-11-18",
+    description:
+      "Freshly harvested high-yield Shangi potatoes from Nyandarua highlands. Ideal skin texture, zero greening, perfect for chips and wholesale distribution.",
+    image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=1200&q=80",
+    farmer: {
+      name: "Peter Kariuki",
+      phone: "+254719887766",
+      county: "Nyandarua",
+      verified: true,
+      memberSince: "February 2024",
+      rating: 4.9,
+    },
+  },
+  "lst-7": {
+    id: "lst-7",
+    cropType: "Cabbage",
+    variety: "Gloria F1 Heavy Head",
+    quantityAvailable: 200,
+    unit: "head",
+    pricePerUnit: 45,
+    grade: "Grade 1 Solid",
+    county: "Kiambu",
+    subcounty: "Limuru",
+    availableFrom: "2026-10-10",
+    availableUntil: "2026-10-28",
+    description:
+      "Crisp, tightly folded Gloria F1 cabbage heads averaging 2.5–3kg each. Grown in cool Limuru climate with organic soil enrichment.",
+    image: "https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=1200&q=80",
+    farmer: {
+      name: "Mary Njeri",
+      phone: "+254705443322",
+      county: "Kiambu",
+      verified: true,
+      memberSince: "July 2024",
+      rating: 4.7,
     },
   },
 };
@@ -125,14 +222,26 @@ export default function ListingDetailPage() {
     async function fetchListing() {
       setLoading(true);
 
+      // Track view for real analytics
+      try {
+        const metrics = JSON.parse(localStorage.getItem("farmers_listing_metrics") || "{}");
+        if (!metrics[listingId]) {
+          metrics[listingId] = { views: 1, inquiries: 0, leads: [] };
+        } else {
+          metrics[listingId].views = (metrics[listingId].views || 0) + 1;
+        }
+        localStorage.setItem("farmers_listing_metrics", JSON.stringify(metrics));
+      } catch (e) {}
+
       // Check local storage first (for newly created user listings)
       try {
         const local = JSON.parse(localStorage.getItem("farmers_local_listings") || "[]");
         const foundLocal = local.find((l: any) => l.id === listingId);
         if (foundLocal && alive) {
+          const crop = foundLocal.crop_type || foundLocal.cropType;
           setListing({
             id: foundLocal.id,
-            cropType: foundLocal.crop_type || foundLocal.cropType,
+            cropType: crop,
             variety: foundLocal.variety || "Local Selection",
             quantityAvailable: Number(foundLocal.quantity) || 50,
             unit: foundLocal.unit === "bag_90kg" ? "90kg bag" : foundLocal.unit,
@@ -142,8 +251,8 @@ export default function ListingDetailPage() {
             subcounty: foundLocal.subcounty || "Central",
             availableFrom: foundLocal.available_from || "2026-10-01",
             availableUntil: foundLocal.available_until || "2026-12-31",
-            description: foundLocal.description || `Fresh ${foundLocal.crop_type || "produce"} ready for pickup. Inspected and verified.`,
-            image: foundLocal.image_url || "/assets/barn_maize.png",
+            description: foundLocal.description || `Fresh ${crop || "produce"} ready for pickup. Inspected and verified.`,
+            image: foundLocal.image_url || foundLocal.image || getCropFallbackImage(crop),
             farmer: {
               name: foundLocal.farmer_name || "My Farm Produce",
               phone: foundLocal.farmer_phone || "+254700000000",
@@ -176,7 +285,7 @@ export default function ListingDetailPage() {
             availableFrom: l.available_from || "2026-10-01",
             availableUntil: l.available_until || "2026-12-31",
             description: l.description || `High-quality ${l.crop_type} harvest from ${l.county}. Inspected and ready for sale.`,
-            image: l.image_url || "/assets/barn_maize.png",
+            image: l.image_url || l.image || getCropFallbackImage(l.crop_type),
             farmer: {
               name: l.farmer_name || "Verified Farmer",
               phone: l.farmer_phone || "+254712345678",
@@ -213,6 +322,29 @@ export default function ListingDetailPage() {
       </div>
     );
   }
+
+  const recordInquiry = (channel: string) => {
+    try {
+      const metrics = JSON.parse(localStorage.getItem("farmers_listing_metrics") || "{}");
+      if (!metrics[listingId]) {
+        metrics[listingId] = { views: 1, inquiries: 0, leads: [] };
+      }
+      metrics[listingId].inquiries = (metrics[listingId].inquiries || 0) + 1;
+      metrics[listingId].leads = [
+        {
+          id: `lead-${Date.now()}`,
+          buyerName: "Wholesale Offtaker (Nairobi)",
+          buyerPhone: "+254 712 990 011",
+          quantity: orderQuantity,
+          unit: listing?.unit || "units",
+          channel,
+          createdAt: new Date().toLocaleDateString("en-KE", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
+        },
+        ...(metrics[listingId].leads || []),
+      ];
+      localStorage.setItem("farmers_listing_metrics", JSON.stringify(metrics));
+    } catch (e) {}
+  };
 
   const totalPrice = orderQuantity * listing.pricePerUnit;
 
@@ -255,11 +387,14 @@ export default function ListingDetailPage() {
             {/* Image Hero */}
             <div className="relative h-72 sm:h-96 w-full rounded-3xl overflow-hidden shadow-xs border border-slate-200/80 bg-slate-100 flex items-center justify-center">
               <img
-                src={listing.image}
+                src={listing.image || getCropFallbackImage(listing.cropType)}
                 alt={listing.cropType}
                 className="w-full h-full object-cover"
                 onError={(e) => {
-                  e.currentTarget.style.display = "none";
+                  const fallback = getCropFallbackImage(listing.cropType);
+                  if (e.currentTarget.src !== fallback) {
+                    e.currentTarget.src = fallback;
+                  }
                 }}
               />
               <div className="absolute inset-0 bg-gradient-to-br from-emerald-800 via-forest-900 to-slate-900 -z-1 flex items-center justify-center text-white text-5xl font-extrabold select-none">
@@ -447,6 +582,7 @@ export default function ListingDetailPage() {
                   href={`https://wa.me/${formattedPhone}?text=${whatsappMessage}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => recordInquiry("WhatsApp")}
                   className="w-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold py-3.5 px-4 rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95 text-sm"
                 >
                   <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
@@ -458,6 +594,7 @@ export default function ListingDetailPage() {
                 {/* Direct Call Dialer */}
                 <a
                   href={`tel:${listing.farmer.phone}`}
+                  onClick={() => recordInquiry("Phone Call")}
                   className="w-full bg-forest-800 hover:bg-forest-900 text-white font-bold py-3 px-4 rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95 text-xs"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2">
@@ -468,6 +605,7 @@ export default function ListingDetailPage() {
 
                 <button
                   onClick={() => {
+                    recordInquiry("SMS Callback");
                     setInquirySent(true);
                     setTimeout(() => setInquirySent(false), 3000);
                   }}

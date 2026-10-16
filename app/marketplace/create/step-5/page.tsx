@@ -6,6 +6,7 @@ import Image from "next/image";
 import PageHeader from "@/components/ui/PageHeader";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { api } from "@/lib/api/client";
+import { getCropFallbackImage } from "@/lib/data/crops";
 
 export default function WizardStep5() {
   const router = useRouter();
@@ -17,7 +18,7 @@ export default function WizardStep5() {
   const [wizardData, setWizardData] = useState({
     cropName: "Maize",
     variety: "H614D Highland White",
-    image: "/assets/barn_maize.png",
+    image: getCropFallbackImage("Maize"),
     quantity: 50,
     unit: "90kg bag",
     askingPrice: 3800,
@@ -40,7 +41,7 @@ export default function WizardStep5() {
       setWizardData({
         cropName: c.cropName || "Maize",
         variety: c.variety || "H614D Highland White",
-        image: c.image || "/assets/barn_maize.png",
+        image: c.image || getCropFallbackImage(c.cropName || "Maize"),
         quantity: q.quantity || 50,
         unit: q.unit || "bag_90kg",
         askingPrice: p.askingPrice || 3800,

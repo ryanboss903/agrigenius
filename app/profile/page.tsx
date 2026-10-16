@@ -22,7 +22,10 @@ export default function ProfilePage() {
   const farmerName = user?.full_name || "Farmer";
   const farmerPhone = user?.phone_number || "+254 7XX XXX XXX";
   const farmerCounty = user?.county || "Kenya";
-  const verified = user?.verified ?? false;
+  const verified = Boolean(
+    user?.verified ||
+    (typeof window !== "undefined" && localStorage.getItem("farmers_user_verified") === "true")
+  );
 
   const handleLogout = () => {
     logout();

@@ -283,9 +283,17 @@ export default function CreateListingPage() {
         description ||
         `Freshly harvested ${cropName} (${variety}) from ${county}. Quality inspected and ready for collection.`,
       image_url: imagePreview,
+      image: imagePreview,
       farmer_name: user?.full_name || "Verified Local Producer",
       farmer_phone: user?.phone_number || "+254712345678",
-      farmer_verified: true,
+      farmer_verified: Boolean(
+        user?.verified ||
+        (typeof window !== "undefined" && localStorage.getItem("farmers_user_verified") === "true")
+      ),
+      farmerVerified: Boolean(
+        user?.verified ||
+        (typeof window !== "undefined" && localStorage.getItem("farmers_user_verified") === "true")
+      ),
       status: "active",
       type: "sell" as const,
     };

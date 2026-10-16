@@ -8,6 +8,16 @@ export const metadata: Metadata = {
   title: "AgriGenius — Smart Agriculture for Kenya",
   description:
     "AI-powered precision farming, direct market access, crop diagnostics and agronomist advisory for Kenyan farmers and buyers.",
+  manifest: "/manifest.json",
+  icons: {
+    icon: "/icons/icon-192.png",
+    apple: "/icons/icon-192.png",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "AgriGenius",
+  },
 };
 
 export const viewport: Viewport = {
