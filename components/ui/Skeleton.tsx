@@ -106,27 +106,44 @@ export function HomeSkeleton() {
 }
 
 /**
- * Grid Skeleton for Marketplace Products
+ * Responsive 2-by-2 Grid Skeleton for Marketplace
  */
 export function MarketplaceSkeleton() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-in">
-      {[1, 2, 3, 4, 5, 6].map((i) => (
-        <div
-          key={i}
-          className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-3"
-        >
-          <Skeleton className="h-40 w-full rounded-2xl" />
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-4 w-12" />
-            </div>
-            <Skeleton className="h-3 w-40" />
-            <Skeleton className="h-5 w-24" />
-          </div>
+    <div className="space-y-5 animate-fade-in">
+      {/* Ticker Carousel Skeleton */}
+      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-3 shadow-2xs">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-4 w-36" />
+          <Skeleton className="h-3 w-20" />
         </div>
-      ))}
+        <div className="flex items-center gap-3 overflow-hidden">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-28 w-48 shrink-0 rounded-2xl" />
+          ))}
+        </div>
+      </div>
+
+      {/* 2-by-2 Grid Product Cards Skeleton */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+          <div
+            key={i}
+            className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-3 space-y-2.5 shadow-2xs flex flex-col"
+          >
+            <Skeleton className="aspect-square w-full rounded-xl sm:rounded-2xl" />
+            <div className="space-y-1.5 flex-1">
+              <Skeleton className="h-3 w-16" />
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-3 w-20" />
+            </div>
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+              <Skeleton className="h-5 w-20" />
+              <Skeleton className="h-7 w-7 rounded-xl" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
