@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import PageHeader from "@/components/ui/PageHeader";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { api } from "@/lib/api/client";
+import InstagramHeader from "@/components/navigation/InstagramHeader";
+import { MyListingsSkeleton } from "@/components/ui/Skeleton";
 
 interface MyListing {
   id: string;
@@ -20,86 +21,130 @@ interface MyListing {
   image: string;
 }
 
+const DEFAULT_MY_LISTINGS: MyListing[] = [
+  {
+    id: "lst-1",
+    cropType: "Maize",
+    variety: "H614D Highland White",
+    quantity: 120,
+    unit: "90kg bag",
+    pricePerUnit: 3800,
+    status: "active",
+    views: 142,
+    inquiries: 9,
+    createdAt: "2026-10-01",
+    image: "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    id: "lst-2",
+    cropType: "Tomatoes",
+    variety: "Cal-J Premium Red",
+    quantity: 65,
+    unit: "crate",
+    pricePerUnit: 4200,
+    status: "active",
+    views: 88,
+    inquiries: 6,
+    createdAt: "2026-10-05",
+    image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=80",
+  },
+  {
+    id: "my-sold-1",
+    cropType: "Beans",
+    variety: "Rosecoco (Nyayo)",
+    quantity: 35,
+    unit: "90kg bag",
+    pricePerUnit: 7500,
+    status: "sold",
+    views: 98,
+    inquiries: 14,
+    createdAt: "2026-09-15",
+    image: "https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=600&q=80",
+  },
+];
+
 export default function MyListingsPage() {
-  const { token } = useAuth();
-  const [loading, setLoading] = useState(false);
-  const [listings, setListings] = useState<MyListing[]>([
-    {
-      id: "my-1",
-      cropType: "Maize",
-      variety: "H614D Highland White",
-      quantity: 120,
-      unit: "90kg bag",
-      pricePerUnit: 3800,
-      status: "active",
-      views: 142,
-      inquiries: 9,
-      createdAt: "2026-10-01",
-      image: "/assets/barn_maize.png",
-    },
-    {
-      id: "my-2",
-      cropType: "Beans",
-      variety: "Rosecoco (Nyayo)",
-      quantity: 35,
-      unit: "90kg bag",
-      pricePerUnit: 7500,
-      status: "sold",
-      views: 98,
-      inquiries: 14,
-      createdAt: "2026-09-15",
-      image: "/assets/crop_beans.png",
-    },
-  ]);
+  const { token, user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [listings, setListings] = useState<MyListing[]>([]);
+  const [activeTab, setActiveTab] = useState<"all" | "active" | "sold">("all");
+  const [actionToast, setActionToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setActionToast(msg);
+    setTimeout(() => setActionToast(null), 3000);
+  };
 
   useEffect(() => {
     let isMounted = true;
+
     async function loadMyListings() {
-      if (!token) return;
+      setLoading(true);
       try {
-        setLoading(true);
-        const res = await api.listings.getMyListings(token);
-        if (res && res.listings && isMounted) {
-          const mapped: MyListing[] = res.listings.map((l: any) => ({
+        let allListings: MyListing[] = [];
+
+        // 1. Fetch remote user listings if authenticated
+        if (token) {
+          try {
+            const res = await api.listings.getMyListings(token);
+            if (res && res.listings && Array.isArray(res.listings)) {
+              allListings = res.listings.map((l: any) => ({
+                id: l.id,
+                cropType: l.crop_type || l.cropType,
+                variety: l.variety || "Grade 1",
+                quantity: Number(l.quantity) || 0,
+                unit: l.unit === "bag_90kg" ? "90kg bag" : l.unit,
+                pricePerUnit: Number(l.asking_price_per_unit) || Number(l.pricePerUnit) || 0,
+                status: l.status || "active",
+                views: 45,
+                inquiries: 6,
+                createdAt: l.created_at ? new Date(l.created_at).toISOString().split("T")[0] : "2026-10-14",
+                image: l.image_url || l.image || DEFAULT_MY_LISTINGS[0].image,
+              }));
+            }
+          } catch (e) {
+            console.warn("Remote my-listings error:", e);
+          }
+        }
+
+        // 2. Load locally created listings from browser
+        try {
+          const local = JSON.parse(localStorage.getItem("farmers_local_listings") || "[]");
+          const localMapped: MyListing[] = local.map((l: any, idx: number) => ({
             id: l.id,
-            cropType: l.crop_type,
-            variety: l.variety || "",
+            cropType: l.crop_type || l.cropType,
+            variety: l.variety || "Harvest Selection",
             quantity: Number(l.quantity) || 0,
             unit: l.unit === "bag_90kg" ? "90kg bag" : l.unit,
-            pricePerUnit: Number(l.asking_price_per_unit) || 0,
+            pricePerUnit: Number(l.asking_price_per_unit) || Number(l.pricePerUnit) || 0,
             status: l.status || "active",
-            views: 45,
-            inquiries: 6,
-            createdAt: l.created_at ? new Date(l.created_at).toISOString().split("T")[0] : "2026-10-14",
-            image: l.image_url || "/assets/barn_maize.png",
+            views: 24 + idx * 7,
+            inquiries: 3 + idx * 2,
+            createdAt: l.created_at ? new Date(l.created_at).toISOString().split("T")[0] : "2026-10-15",
+            image: l.image_url || l.image || DEFAULT_MY_LISTINGS[0].image,
           }));
+          allListings = [...localMapped, ...allListings];
+        } catch (e) {}
 
-          // Merge client-created local listings
-          try {
-            const local = JSON.parse(localStorage.getItem("farmers_local_listings") || "[]");
-            const localMapped: MyListing[] = local.map((l: any) => ({
-              id: l.id,
-              cropType: l.crop_type,
-              variety: l.variety || "",
-              quantity: Number(l.quantity) || 0,
-              unit: l.unit === "bag_90kg" ? "90kg bag" : l.unit,
-              pricePerUnit: Number(l.asking_price_per_unit) || 0,
-              status: l.status || "active",
-              views: 18,
-              inquiries: 3,
-              createdAt: l.created_at ? new Date(l.created_at).toISOString().split("T")[0] : "2026-10-14",
-              image: l.image_url || "/assets/barn_maize.png",
-            }));
-            const combined = [...localMapped, ...mapped];
-            if (combined.length > 0) {
-              setListings(combined);
-            }
-          } catch {
-            if (mapped.length > 0) setListings(mapped);
-          }
+        // Fallback to sample listings if user hasn't posted anything yet
+        if (allListings.length === 0) {
+          allListings = DEFAULT_MY_LISTINGS;
+        }
+
+        // Deduplicate by ID
+        const seen = new Set();
+        const unique = allListings.filter((item) => {
+          if (seen.has(item.id)) return false;
+          seen.add(item.id);
+          return true;
+        });
+
+        if (isMounted) {
+          setListings(unique);
         }
       } catch (err) {
         console.warn("Could not load user listings:", err);
+        if (isMounted) setListings(DEFAULT_MY_LISTINGS);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -111,139 +156,303 @@ export default function MyListingsPage() {
     };
   }, [token]);
 
+  // Actions: Mark as Sold
   const markAsSold = async (id: string) => {
-    setListings(
-      listings.map((l) => (l.id === id ? { ...l, status: "sold" } : l))
-    );
-    if (token && !id.startsWith("local-") && !id.startsWith("my-")) {
+    const updated = listings.map((l) => (l.id === id ? { ...l, status: "sold" as const } : l));
+    setListings(updated);
+
+    // Update local storage
+    try {
+      const local = JSON.parse(localStorage.getItem("farmers_local_listings") || "[]");
+      const updatedLocal = local.map((l: any) => (l.id === id ? { ...l, status: "sold" } : l));
+      localStorage.setItem("farmers_local_listings", JSON.stringify(updatedLocal));
+    } catch (e) {}
+
+    // Update API if authenticated
+    if (token && !id.startsWith("local-") && !id.startsWith("lst-")) {
       try {
         await api.listings.updateStatus(id, "sold", token);
       } catch (err) {
         console.error("Failed to update status on server:", err);
       }
     }
+
+    showToast("Harvest marked as Sold Out!");
   };
 
+  // Actions: Delete Listing
+  const deleteListing = (id: string) => {
+    if (!confirm("Are you sure you want to remove this listing?")) return;
+
+    const updated = listings.filter((l) => l.id !== id);
+    setListings(updated);
+
+    try {
+      const local = JSON.parse(localStorage.getItem("farmers_local_listings") || "[]");
+      const filtered = local.filter((l: any) => l.id !== id);
+      localStorage.setItem("farmers_local_listings", JSON.stringify(filtered));
+    } catch (e) {}
+
+    showToast("Listing removed.");
+  };
+
+  // Computed dashboard metrics
+  const activeCount = useMemo(() => listings.filter((l) => l.status === "active").length, [listings]);
+  const soldCount = useMemo(() => listings.filter((l) => l.status === "sold").length, [listings]);
+  const totalInquiries = useMemo(() => listings.reduce((acc, curr) => acc + curr.inquiries, 0), [listings]);
+  const totalViews = useMemo(() => listings.reduce((acc, curr) => acc + curr.views, 0), [listings]);
+  const inventoryValue = useMemo(
+    () =>
+      listings
+        .filter((l) => l.status === "active")
+        .reduce((acc, curr) => acc + curr.quantity * curr.pricePerUnit, 0),
+    [listings]
+  );
+
+  const filteredListings = useMemo(() => {
+    if (activeTab === "active") return listings.filter((l) => l.status === "active");
+    if (activeTab === "sold") return listings.filter((l) => l.status === "sold");
+    return listings;
+  }, [listings, activeTab]);
+
   return (
-    <div className="min-h-screen bg-[#fafaf8] pb-32 pt-3">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <PageHeader
-          title="My Harvest Listings"
-          subtitle="Manage active crops, track inquiries, and update availability"
-          showBack={true}
-          rightAction={
-            <Link
-              href="/marketplace/create"
-              className="bg-forest-800 hover:bg-forest-900 text-white font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl flex items-center gap-1.5 shadow-sm active:scale-95 transition-all"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Add Produce</span>
-            </Link>
-          }
-        />
+    <div className="min-h-screen bg-[#fafaf8] pb-32">
+      {/* 1. UNIVERSAL TOP APP NAVBAR */}
+      <InstagramHeader variant="glass" className="sticky top-0 z-40" />
 
-        {/* Stats bar */}
-        <div className="grid grid-cols-3 gap-3 my-5">
-          <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-2xs">
-            <span className="text-[11px] text-slate-400 font-bold block uppercase tracking-wider">
-              Active Crops
-            </span>
-            <span className="text-xl sm:text-2xl font-black text-slate-900 mt-1 block">
-              {listings.filter((l) => l.status === "active").length}
-            </span>
-          </div>
-
-          <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-2xs">
-            <span className="text-[11px] text-slate-400 font-bold block uppercase tracking-wider">
-              Buyer Calls
-            </span>
-            <span className="text-xl sm:text-2xl font-black text-forest-800 mt-1 block">
-              {listings.reduce((acc, curr) => acc + curr.inquiries, 0)}
-            </span>
-          </div>
-
-          <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-2xs">
-            <span className="text-[11px] text-slate-400 font-bold block uppercase tracking-wider">
-              Closed Sales
-            </span>
-            <span className="text-xl sm:text-2xl font-black text-emerald-700 mt-1 block">
-              {listings.filter((l) => l.status === "sold").length}
-            </span>
-          </div>
+      {/* Floating Action Toast */}
+      {actionToast && (
+        <div className="fixed top-20 right-5 z-50 bg-[#14532d] text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold animate-fade-in flex items-center gap-2">
+          <span>✓</span>
+          <span>{actionToast}</span>
         </div>
+      )}
 
-        {/* Listings List */}
-        <div className="space-y-3.5">
-          {listings.map((l) => (
-            <div
-              key={l.id}
-              className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="relative w-18 h-18 rounded-2xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100 flex items-center justify-center font-bold text-slate-400">
-                  <img
-                    src={l.image}
-                    alt={l.cropType}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
-                  />
-                  <span className="text-xs uppercase">{l.cropType.slice(0, 2)}</span>
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base font-bold text-slate-900 truncate">{l.cropType}</h3>
-                    <span
-                      className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
-                        l.status === "active"
-                          ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
-                      {l.status}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400 mt-0.5 truncate">{l.variety}</p>
-                  <p className="text-xs font-bold text-forest-900 mt-1">
-                    KES {l.pricePerUnit.toLocaleString()} /{l.unit} · {l.quantity} {l.unit}s
-                  </p>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-1.5 font-medium">
-                    <span>{l.views} views</span>
-                    <span>·</span>
-                    <span className="text-forest-800 font-bold">{l.inquiries} inquiries</span>
-                    <span>·</span>
-                    <span>Listed {l.createdAt}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-end pt-3 sm:pt-0 border-t sm:border-0 border-slate-100">
-                {l.status === "active" ? (
-                  <button
-                    onClick={() => markAsSold(l.id)}
-                    className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3 py-2 rounded-xl transition-colors active:scale-95"
-                  >
-                    Mark Sold
-                  </button>
-                ) : (
-                  <span className="text-xs text-emerald-700 font-bold px-3 py-1 bg-emerald-50 rounded-xl">
-                    Sold Out
-                  </span>
-                )}
-                <Link
-                  href={`/marketplace/${l.id}`}
-                  className="text-xs bg-forest-50 hover:bg-forest-100 text-forest-900 font-bold px-3 py-2 rounded-xl transition-colors active:scale-95"
-                >
-                  View Details →
-                </Link>
+      {loading ? (
+        <MyListingsSkeleton />
+      ) : (
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-3 space-y-5">
+          {/* Top Sub-Bar & Back Button */}
+          <div className="flex items-center justify-between py-2">
+            <div className="flex items-center gap-3">
+              <Link
+                href="/profile"
+                className="w-10 h-10 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:bg-slate-50 text-slate-700 flex items-center justify-center shrink-0 active:scale-95 transition-all"
+                aria-label="Back to Profile"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </Link>
+              <div>
+                <h1 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight font-display">
+                  My Produce Dashboard
+                </h1>
+                <p className="text-xs text-slate-500 font-medium">
+                  Track buyer inquiries, inventory volume, and live sales performance
+                </p>
               </div>
             </div>
-          ))}
+
+            <Link
+              href="/marketplace/create"
+              className="bg-[#14532d] hover:bg-emerald-900 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-2xl flex items-center gap-2 shadow-xs active:scale-95 transition-all shrink-0"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.4">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Sell Produce</span>
+            </Link>
+          </div>
+
+          {/* ────────────────────── 4-METRIC MINI DASHBOARD ────────────────────── */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+            <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-2xs space-y-1">
+              <span className="text-[10px] sm:text-[11px] text-slate-400 font-bold uppercase tracking-wider block font-mono">
+                Active Harvests
+              </span>
+              <span className="text-xl sm:text-2xl font-black text-slate-900 block leading-tight">
+                {activeCount}
+              </span>
+              <span className="text-[10px] text-emerald-700 font-bold">● Available in Feed</span>
+            </div>
+
+            <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-2xs space-y-1">
+              <span className="text-[10px] sm:text-[11px] text-slate-400 font-bold uppercase tracking-wider block font-mono">
+                Buyer Leads / Calls
+              </span>
+              <span className="text-xl sm:text-2xl font-black text-[#14532d] block leading-tight">
+                {totalInquiries}
+              </span>
+              <span className="text-[10px] text-emerald-700 font-bold">Direct inquiries</span>
+            </div>
+
+            <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-2xs space-y-1">
+              <span className="text-[10px] sm:text-[11px] text-slate-400 font-bold uppercase tracking-wider block font-mono">
+                Marketplace Views
+              </span>
+              <span className="text-xl sm:text-2xl font-black text-slate-800 block leading-tight">
+                {totalViews}
+              </span>
+              <span className="text-[10px] text-slate-400 font-bold">Impression reach</span>
+            </div>
+
+            <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-2xs space-y-1">
+              <span className="text-[10px] sm:text-[11px] text-slate-400 font-bold uppercase tracking-wider block font-mono">
+                Inventory Value
+              </span>
+              <span className="text-lg sm:text-xl font-black text-[#14532d] block leading-tight truncate">
+                KES {inventoryValue.toLocaleString()}
+              </span>
+              <span className="text-[10px] text-slate-400 font-bold">{activeCount} active lots</span>
+            </div>
+          </div>
+
+          {/* ────────────────────── FILTER TABS ────────────────────── */}
+          <div className="flex items-center justify-between border-b border-slate-200/80 pb-3">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setActiveTab("all")}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  activeTab === "all"
+                    ? "bg-[#14532d] text-white shadow-2xs"
+                    : "bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50"
+                }`}
+              >
+                All Listings ({listings.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("active")}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  activeTab === "active"
+                    ? "bg-[#14532d] text-white shadow-2xs"
+                    : "bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50"
+                }`}
+              >
+                🌾 Active ({activeCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("sold")}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  activeTab === "sold"
+                    ? "bg-[#14532d] text-white shadow-2xs"
+                    : "bg-white text-slate-600 border border-slate-200/80 hover:bg-slate-50"
+                }`}
+              >
+                ✓ Sold Out ({soldCount})
+              </button>
+            </div>
+          </div>
+
+          {/* ────────────────────── LISTINGS LIST ────────────────────── */}
+          <div className="space-y-3.5">
+            {filteredListings.length === 0 ? (
+              <div className="text-center py-16 bg-white rounded-3xl border border-slate-200/80 p-6 space-y-3">
+                <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-xl">
+                  🌾
+                </div>
+                <h3 className="text-base font-bold text-slate-900">No listings found in this tab</h3>
+                <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                  List your produce now to connect with verified grain millers, supermarkets, and wholesale traders across Kenya.
+                </p>
+                <Link
+                  href="/marketplace/create"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#14532d] text-white text-xs font-bold rounded-xl shadow-xs"
+                >
+                  Create First Listing
+                </Link>
+              </div>
+            ) : (
+              filteredListings.map((l) => (
+                <div
+                  key={l.id}
+                  className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-emerald-500/30 transition-all"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200/80 flex items-center justify-center font-bold text-slate-400">
+                      <img
+                        src={l.image}
+                        alt={l.cropType}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
+                      <span className="text-xs uppercase">{l.cropType.slice(0, 2)}</span>
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-sm sm:text-base font-black text-slate-900 truncate">
+                          {l.cropType}
+                        </h3>
+                        <span
+                          className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md ${
+                            l.status === "active"
+                              ? "bg-emerald-50 text-emerald-800 border border-emerald-200/80"
+                              : "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          {l.status === "active" ? "Active" : "Sold Out"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-400 mt-0.5 truncate">{l.variety}</p>
+                      <p className="text-xs sm:text-sm font-black text-[#14532d] mt-1">
+                        KES {l.pricePerUnit.toLocaleString()} /{l.unit} · {l.quantity} {l.unit}s
+                      </p>
+                      <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-slate-400 mt-1 font-medium">
+                        <span>👁️ {l.views} views</span>
+                        <span>·</span>
+                        <span className="text-[#14532d] font-bold">📞 {l.inquiries} leads</span>
+                        <span>·</span>
+                        <span>Listed {l.createdAt}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions Bar */}
+                  <div className="flex items-center gap-2 w-full sm:w-auto justify-end pt-3 sm:pt-0 border-t sm:border-0 border-slate-100 shrink-0">
+                    {l.status === "active" ? (
+                      <button
+                        type="button"
+                        onClick={() => markAsSold(l.id)}
+                        className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3 py-2 rounded-xl transition-all active:scale-95 shadow-2xs"
+                      >
+                        Mark as Sold
+                      </button>
+                    ) : (
+                      <span className="text-xs text-emerald-800 font-bold px-3 py-1 bg-emerald-50 rounded-xl border border-emerald-200/60">
+                        ✓ Completed
+                      </span>
+                    )}
+
+                    <Link
+                      href={`/marketplace/${l.id}`}
+                      className="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-950 font-bold px-3 py-2 rounded-xl transition-all active:scale-95 border border-emerald-200/60"
+                    >
+                      View
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => deleteListing(l.id)}
+                      className="text-xs p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all active:scale-95"
+                      title="Remove Listing"
+                    >
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -202,7 +202,7 @@ export function ScanSkeleton() {
 }
 
 /**
- * Skeleton for Full-Screen AI Agronomist Chat
+ * Skeleton for Full-Screen AI Agronomist Chat (Claude/ChatGPT Style)
  */
 export function AssistantChatSkeleton() {
   return (
@@ -214,18 +214,6 @@ export function AssistantChatSkeleton() {
           <Skeleton className="h-8 w-8 rounded-full" />
           <Skeleton className="h-8 w-8 rounded-full" />
         </div>
-      </div>
-
-      {/* Status Bar Skeleton */}
-      <div className="shrink-0 bg-white/90 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800 px-4 py-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <Skeleton className="w-9 h-9 rounded-2xl" />
-          <div className="space-y-1.5">
-            <Skeleton className="h-3.5 w-32" />
-            <Skeleton className="h-2.5 w-44" />
-          </div>
-        </div>
-        <Skeleton className="h-6 w-16 rounded-xl" />
       </div>
 
       {/* Messages Scroll Area Skeleton */}
@@ -310,6 +298,119 @@ export function ProfileSkeleton() {
               <Skeleton className="h-4 w-32" />
             </div>
             <Skeleton className="h-4 w-4" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Skeleton for Produce Details Page (/marketplace/[id])
+ */
+export function ProduceDetailSkeleton() {
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-32 space-y-6 animate-fade-in">
+      {/* Back button and breadcrumb */}
+      <div className="flex items-center justify-between py-2">
+        <Skeleton className="w-10 h-10 rounded-2xl" />
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="w-10 h-10 rounded-2xl" />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+        {/* Left Column: Image & thumbnail strip */}
+        <div className="lg:col-span-7 space-y-4">
+          <Skeleton className="w-full aspect-[4/3] rounded-3xl" />
+          <div className="flex gap-3">
+            <Skeleton className="h-16 w-16 rounded-2xl" />
+            <Skeleton className="h-16 w-16 rounded-2xl" />
+            <Skeleton className="h-16 w-16 rounded-2xl" />
+          </div>
+        </div>
+
+        {/* Right Column: Listing specs and farmer card */}
+        <div className="lg:col-span-5 space-y-4">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 space-y-4 shadow-2xs">
+            <div className="space-y-2">
+              <Skeleton className="h-6 w-3/4 rounded-xl" />
+              <Skeleton className="h-4 w-1/2 rounded-lg" />
+            </div>
+            <Skeleton className="h-10 w-44 rounded-xl" />
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <Skeleton className="h-16 rounded-2xl" />
+              <Skeleton className="h-16 rounded-2xl" />
+            </div>
+            <Skeleton className="h-20 w-full rounded-2xl" />
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 space-y-3 shadow-2xs">
+            <div className="flex items-center gap-3">
+              <Skeleton className="w-12 h-12 rounded-full" />
+              <div className="space-y-1.5 flex-1">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-3 w-24" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 pt-2">
+              <Skeleton className="h-11 rounded-2xl" />
+              <Skeleton className="h-11 rounded-2xl" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Skeleton for My Listings Dashboard (/marketplace/my-listings)
+ */
+export function MyListingsSkeleton() {
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-32 space-y-5 animate-fade-in">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="space-y-1.5">
+          <Skeleton className="h-6 w-44 rounded-xl" />
+          <Skeleton className="h-3 w-64 rounded-md" />
+        </div>
+        <Skeleton className="h-11 w-32 rounded-2xl" />
+      </div>
+
+      {/* 4 Dashboard Metric Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-200/80 dark:border-slate-800 space-y-2 shadow-2xs">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-7 w-16" />
+          </div>
+        ))}
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-2">
+        <Skeleton className="h-9 w-20 rounded-xl" />
+        <Skeleton className="h-9 w-24 rounded-xl" />
+        <Skeleton className="h-9 w-20 rounded-xl" />
+      </div>
+
+      {/* Listing Cards */}
+      <div className="space-y-3.5">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between shadow-2xs">
+            <div className="flex items-center gap-3.5 flex-1">
+              <Skeleton className="w-20 h-20 rounded-2xl shrink-0" />
+              <div className="space-y-2 flex-1">
+                <Skeleton className="h-4 w-36" />
+                <Skeleton className="h-3 w-48" />
+                <Skeleton className="h-3 w-28" />
+              </div>
+            </div>
+            <div className="flex gap-2 w-full sm:w-auto">
+              <Skeleton className="h-10 w-24 rounded-xl" />
+              <Skeleton className="h-10 w-28 rounded-xl" />
+            </div>
           </div>
         ))}
       </div>

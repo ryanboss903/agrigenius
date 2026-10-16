@@ -69,27 +69,43 @@ export default function InstagramHeader({
             >
               AgriGenius
             </span>
-            <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-              KE
-            </span>
           </div>
         </Link>
 
         {/* Right Section: Language Toggle, Dark Mode Toggle & Profile Icon */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* 1. Language Switcher (EN / SW) */}
-          <button
-            onClick={toggleLanguage}
-            type="button"
-            className={`h-9 px-3 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 active:scale-95 ${buttonBg}`}
-            title={`Switch to ${language === "en" ? "Kiswahili" : "English"}`}
-            aria-label="Toggle Language"
+          {/* 1. Sleek Segmented Language Switcher (EN / SW) */}
+          <div
+            className={`h-8 sm:h-9 p-0.5 rounded-full border flex items-center transition-all ${
+              isHero
+                ? "bg-black/35 border-white/20"
+                : "bg-slate-100/90 dark:bg-slate-800/90 border-slate-200/90 dark:border-slate-700/80"
+            }`}
+            title="Switch Language / Badili Lugha"
           >
-            <span className="text-sm">{language === "en" ? "🇰🇪" : "🇬🇧"}</span>
-            <span className="tracking-wide uppercase font-mono text-[11px]">
-              {language === "en" ? "SW" : "EN"}
-            </span>
-          </button>
+            <button
+              type="button"
+              onClick={() => language !== "en" && toggleLanguage()}
+              className={`px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-black transition-all ${
+                language === "en"
+                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs"
+                  : "text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => language !== "sw" && toggleLanguage()}
+              className={`px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-black transition-all ${
+                language === "sw"
+                  ? "bg-[#14532d] text-white shadow-2xs"
+                  : "text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+              }`}
+            >
+              SW
+            </button>
+          </div>
 
           {/* 2. Dark / Light Mode Toggle Button */}
           <button

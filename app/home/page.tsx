@@ -108,11 +108,18 @@ const DEFAULT_SOIL = {
 
 /* ─── Helpers ────────────────────────────────────────────────────── */
 
-function getGreeting(): string {
+function getTimeGreeting(): { text: string; icon: string } {
   const h = new Date().getHours();
-  if (h < 12) return "Good Morning";
-  if (h < 17) return "Good Afternoon";
-  return "Good Evening";
+  if (h >= 5 && h < 12) {
+    return { text: "Good Morning", icon: "🌅" };
+  }
+  if (h >= 12 && h < 17) {
+    return { text: "Good Afternoon", icon: "☀️" };
+  }
+  if (h >= 17 && h < 21) {
+    return { text: "Good Evening", icon: "🌇" };
+  }
+  return { text: "Good Night", icon: "🌙" };
 }
 
 function getFormattedDate(): string {
@@ -332,17 +339,25 @@ export default function HomePage() {
           <Link href="/profile" className="flex items-center gap-3 active:scale-95 transition-transform group min-w-0">
             <UserAvatar name={farmerName} size="sm" />
             <div className="min-w-0">
-              <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight group-hover:text-emerald-700 transition-colors truncate">
-                {getGreeting()}, <span className="text-[#14532d] dark:text-emerald-400 font-extrabold">{firstName}</span>
-              </p>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-base select-none shrink-0" title={getTimeGreeting().text}>
+                  {getTimeGreeting().icon}
+                </span>
+                <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight group-hover:text-emerald-700 transition-colors truncate">
+                  {getTimeGreeting().text}, <span className="text-[#14532d] dark:text-emerald-400 font-extrabold">{firstName}</span>
+                </p>
+              </div>
               <p className="text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500 font-medium">{getFormattedDate()}</p>
             </div>
           </Link>
 
-          {/* Location Badge (no language switcher or notification bell in sub-bar) */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-xs font-bold shrink-0 shadow-2xs">
-            <span className="text-xs">📍</span>
-            <span className="truncate max-w-[125px] font-mono text-[11px]">{exactLocation}</span>
+          {/* Refined Location Badge */}
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 shrink-0 shadow-2xs">
+            <svg className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span className="truncate max-w-[130px] sm:max-w-[160px] font-bold text-[11px]">{exactLocation}</span>
           </div>
         </div>
       </div>
@@ -371,7 +386,13 @@ export default function HomePage() {
         <section className="rounded-3xl bg-white border border-slate-200/80 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">Today&apos;s Weather</h2>
-            <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">📍 {exactLocation}</span>
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 text-[11px] font-bold">
+              <svg className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span>{exactLocation}</span>
+            </div>
           </div>
 
           <div className="flex items-center gap-4 mb-4">
@@ -497,8 +518,12 @@ export default function HomePage() {
               <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-md font-mono border border-emerald-500/20">
                 KALRO / KSS Soil Intelligence
               </span>
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                📍 {exactLocation}
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-200/80 dark:border-slate-700/80">
+                <svg className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span>{exactLocation}</span>
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1.5 font-display tracking-tight">

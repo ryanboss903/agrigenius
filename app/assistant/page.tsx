@@ -107,34 +107,7 @@ function AssistantChatContent() {
       {/* 1. UNIVERSAL TOP APP NAVBAR */}
       <InstagramHeader variant="glass" className="shrink-0 z-40" />
 
-      {/* 2. DAKTARI WA SHAMBA STATUS SUB-HEADER */}
-      <div className="shrink-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 py-2.5">
-        <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-emerald-800 to-emerald-600 text-white flex items-center justify-center text-base shadow-sm shrink-0">
-              🌾
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h2 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-tight font-display">
-                  Daktari wa Shamba
-                </h2>
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              </div>
-              <p className="text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500 font-medium">
-                KALRO & PCPB Certified AI Advisory
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40 text-[11px] font-bold shadow-2xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-            <span>Online</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. MESSAGES SCROLL AREA (FLEX-1 FULL SCREEN SCROLL) */}
+      {/* 2. MESSAGES SCROLL AREA (FLEX-1 FULL SCREEN SCROLL LIKE CLAUDE/CHATGPT) */}
       <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4 max-w-3xl mx-auto w-full">
         {messages.map((m) => {
           const isUser = m.sender === "user";

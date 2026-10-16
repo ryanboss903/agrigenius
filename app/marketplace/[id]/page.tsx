@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { api } from "@/lib/api/client";
 import UserAvatar from "@/components/ui/UserAvatar";
+import InstagramHeader from "@/components/navigation/InstagramHeader";
+import { ProduceDetailSkeleton } from "@/components/ui/Skeleton";
 
 interface ListingDetail {
   id: string;
@@ -111,7 +113,7 @@ export default function ListingDetailPage() {
   const router = useRouter();
   const listingId = (params?.id as string) || "lst-1";
 
-  const [listing, setListing] = useState<ListingDetail>(FALLBACK_LISTINGS[listingId] || FALLBACK_LISTINGS["lst-1"]);
+  const [listing, setListing] = useState<ListingDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [orderQuantity, setOrderQuantity] = useState(10);
   const [showContactModal, setShowContactModal] = useState(false);
@@ -189,8 +191,8 @@ export default function ListingDetailPage() {
         }
       } catch (err) {
         // Fallback to baseline presets
-        if (alive && FALLBACK_LISTINGS[listingId]) {
-          setListing(FALLBACK_LISTINGS[listingId]);
+        if (alive) {
+          setListing(FALLBACK_LISTINGS[listingId] || FALLBACK_LISTINGS["lst-1"]);
         }
       } finally {
         if (alive) setLoading(false);
@@ -202,6 +204,15 @@ export default function ListingDetailPage() {
       alive = false;
     };
   }, [listingId]);
+
+  if (loading || !listing) {
+    return (
+      <div className="min-h-screen bg-[#fafaf8] pb-32">
+        <InstagramHeader variant="glass" className="sticky top-0 z-40" />
+        <ProduceDetailSkeleton />
+      </div>
+    );
+  }
 
   const totalPrice = orderQuantity * listing.pricePerUnit;
 
@@ -218,8 +229,9 @@ export default function ListingDetailPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] pb-32 pt-3">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
+    <div className="min-h-screen bg-[#fafaf8] pb-32">
+      <InstagramHeader variant="glass" className="sticky top-0 z-40" />
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-3">
         {/* Top Back Navigation Bar */}
         <div className="flex items-center justify-between py-2 mb-3">
           <Link
