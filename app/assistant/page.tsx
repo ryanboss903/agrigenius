@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { useAuth } from "@/lib/auth/AuthContext";
 import { AssistantChatSkeleton } from "@/components/ui/Skeleton";
 
 interface ChatMessage {
@@ -24,19 +25,59 @@ function AssistantChatContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q");
+  const { user } = useAuth();
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [userName, setUserName] = useState<string>("Farmer");
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const hasMessages = messages.length > 0;
 
+  // Retrieve user's name
   useEffect(() => {
     setMounted(true);
+    if (user?.full_name?.trim()) {
+      setUserName(user.full_name.trim().split(" ")[0]);
+    } else {
+      try {
+        const stored = localStorage.getItem("agrigenius_user");
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed?.full_name?.trim()) {
+            setUserName(parsed.full_name.trim().split(" ")[0]);
+          }
+        }
+      } catch {}
+    }
+  }, [user]);
+
+  // Prevent virtual keyboard from scrolling the window and hiding the top bar
+  useEffect(() => {
+    const keepScrollAtZero = () => {
+      if (window.scrollY !== 0) {
+        window.scrollTo(0, 0);
+      }
+    };
+
+    window.addEventListener("scroll", keepScrollAtZero, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", keepScrollAtZero);
+      window.visualViewport.addEventListener("scroll", keepScrollAtZero);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", keepScrollAtZero);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener("resize", keepScrollAtZero);
+        window.visualViewport.removeEventListener("scroll", keepScrollAtZero);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -57,6 +98,20 @@ function AssistantChatContent() {
       textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 120)}px`;
     }
   }, [inputText]);
+
+  const handleBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/home");
+    }
+  };
+
+  const handleBlur = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
 
   const handleSendMessage = (textToSend?: string) => {
     const text = textToSend || inputText;
@@ -124,16 +179,17 @@ function AssistantChatContent() {
   }
 
   return (
-    <div className="flex flex-col h-[100dvh] bg-[#fafaf8] dark:bg-slate-950">
-      {/* ─── TOP BAR ─── Clean, minimal — back button + title + camera shortcut */}
-      <header className="shrink-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60 px-4 py-3 flex items-center justify-between z-40">
+    <div className="flex flex-col h-full relative overflow-hidden select-none bg-[#fafaf8] dark:bg-slate-950">
+      {/* ─── FIXED TOP BAR ─── Always stays pinned at top-0, immune to virtual keyboard scrolling */}
+      <header className="fixed top-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800/70 px-4 py-3 flex items-center justify-between shadow-2xs">
         <div className="flex items-center gap-3">
           <button
-            onClick={() => router.back()}
-            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors active:scale-95"
+            type="button"
+            onClick={handleBack}
+            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 transition-colors active:scale-95"
             aria-label="Go back"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
@@ -157,6 +213,7 @@ function AssistantChatContent() {
           </Link>
           {/* New Chat */}
           <button
+            type="button"
             onClick={() => setMessages([])}
             className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors active:scale-95"
             aria-label="New chat"
@@ -169,34 +226,34 @@ function AssistantChatContent() {
         </div>
       </header>
 
-      {/* ─── MESSAGES AREA ─── Scrollable, fills all space between header and input */}
+      {/* ─── MESSAGES AREA ─── Scrollable, fills all space between fixed header (pt-14) and bottom input */}
       <div
         ref={messagesContainerRef}
-        className="flex-1 overflow-y-auto overscroll-contain"
+        className="flex-1 overflow-y-auto overscroll-contain pt-16 pb-4"
       >
         {!hasMessages ? (
-          /* ─── EMPTY STATE — Large greeting like the reference ─── */
-          <div className="h-full flex flex-col items-center justify-center px-6 pb-8">
-            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#14532d] to-emerald-600 flex items-center justify-center mb-5 shadow-lg shadow-emerald-900/20">
+          /* ─── EMPTY STATE — Greeting with personalized name ─── */
+          <div className="h-full min-h-[360px] flex flex-col items-center justify-center px-6 pb-6">
+            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#14532d] to-emerald-600 flex items-center justify-center mb-4 shadow-lg shadow-emerald-900/20">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight text-center">
-              Hello, Farmer
+              Hello, {userName}
             </h2>
-            <p className="text-sm text-slate-400 dark:text-slate-500 mt-1.5 text-center max-w-xs">
+            <p className="text-sm text-slate-400 dark:text-slate-500 mt-1 text-center max-w-xs">
               How can I help you today?
             </p>
 
-            {/* Suggestion chips — grid layout like the reference */}
-            <div className="grid grid-cols-2 gap-2 mt-8 w-full max-w-sm">
+            {/* Suggestion chips */}
+            <div className="grid grid-cols-2 gap-2 mt-7 w-full max-w-sm">
               {SUGGESTED_PROMPTS.map((prompt, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => handleSendMessage(prompt)}
-                  className="text-left text-xs font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 px-3.5 py-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-[0.97] leading-snug"
+                  className="text-left text-xs font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 px-3.5 py-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-[0.97] leading-snug shadow-2xs"
                 >
                   {prompt}
                 </button>
@@ -205,7 +262,7 @@ function AssistantChatContent() {
           </div>
         ) : (
           /* ─── CHAT MESSAGES ─── */
-          <div className="px-4 sm:px-6 py-5 space-y-5 max-w-3xl mx-auto w-full">
+          <div className="px-4 sm:px-6 py-2 space-y-4 max-w-3xl mx-auto w-full">
             {messages.map((m) => {
               const isUser = m.sender === "user";
               return (
@@ -214,7 +271,7 @@ function AssistantChatContent() {
                   className={`flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}
                 >
                   {!isUser && (
-                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#14532d] to-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#14532d] to-emerald-600 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                       </svg>
@@ -224,8 +281,8 @@ function AssistantChatContent() {
                   <div
                     className={`max-w-[82%] sm:max-w-[72%] ${
                       isUser
-                        ? "bg-[#14532d] text-white rounded-[20px] rounded-br-md px-4 py-3"
-                        : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-[20px] rounded-bl-md px-4 py-3 border border-slate-200/60 dark:border-slate-800/60"
+                        ? "bg-[#14532d] text-white rounded-[20px] rounded-br-md px-4 py-3 shadow-2xs"
+                        : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-[20px] rounded-bl-md px-4 py-3 border border-slate-200/60 dark:border-slate-800/60 shadow-2xs"
                     }`}
                   >
                     <div className="text-[13px] sm:text-sm leading-relaxed whitespace-pre-line">
@@ -250,7 +307,7 @@ function AssistantChatContent() {
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                   </svg>
                 </div>
-                <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 px-4 py-3.5 rounded-[20px] rounded-bl-md flex items-center gap-1.5">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 px-4 py-3.5 rounded-[20px] rounded-bl-md flex items-center gap-1.5 shadow-2xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 animate-bounce" />
                   <span className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 animate-bounce [animation-delay:0.15s]" />
                   <span className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 animate-bounce [animation-delay:0.3s]" />
@@ -262,8 +319,8 @@ function AssistantChatContent() {
         )}
       </div>
 
-      {/* ─── INPUT BAR ─── Clean, docked at bottom, never scrolls */}
-      <div className="shrink-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/60 dark:border-slate-800/60 px-3 sm:px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] z-30">
+      {/* ─── INPUT BAR ─── Sits directly on top of MobileBottomNav on mobile (mb-[68px] md:mb-0) */}
+      <div className="shrink-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/70 dark:border-slate-800/70 px-3 sm:px-4 py-2 mb-[68px] md:mb-0 z-30 transition-all">
         <div className="max-w-3xl mx-auto flex items-end gap-2">
           {/* Camera / attachment button */}
           <Link
@@ -286,6 +343,7 @@ function AssistantChatContent() {
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={handleKeyDown}
+              onBlur={handleBlur}
               className="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none resize-none max-h-28 leading-snug py-0"
             />
           </div>

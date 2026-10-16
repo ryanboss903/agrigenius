@@ -6,7 +6,7 @@ import DesktopNav from "@/components/navigation/DesktopNav";
 import PwaInstaller from "@/components/pwa/PwaInstaller";
 
 // Only hide navigation bars on pure fullscreen auth & onboarding flows
-const FULLSCREEN_ROUTES = ["/splash", "/login", "/signup", "/onboarding", "/assistant"];
+const FULLSCREEN_ROUTES = ["/splash", "/login", "/signup", "/onboarding"];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -24,13 +24,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
+  const isAssistant = pathname.startsWith("/assistant");
+
   return (
-    <div className="min-h-dvh flex flex-col bg-[#fafaf8] dark:bg-slate-950 transition-colors duration-200">
+    <div
+      className={`min-h-dvh flex flex-col bg-[#fafaf8] dark:bg-slate-950 transition-colors duration-200 ${
+        isAssistant ? "h-dvh max-h-dvh overflow-hidden" : ""
+      }`}
+    >
       {/* Desktop & Tablet Top Navigation */}
       <DesktopNav />
 
       {/* Main Content Area: padded for top desktop bar and floating mobile bottom dock */}
-      <main className="flex-1 pb-28 md:pb-12 md:pt-16 w-full">
+      <main
+        className={`flex-1 w-full ${
+          isAssistant
+            ? "h-full overflow-hidden flex flex-col md:pt-16"
+            : "pb-28 md:pb-12 md:pt-16"
+        }`}
+      >
         {children}
       </main>
 
