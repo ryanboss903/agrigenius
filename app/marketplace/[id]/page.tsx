@@ -389,7 +389,7 @@ export default function ListingDetailPage() {
               <img
                 src={listing.image || getCropFallbackImage(listing.cropType)}
                 alt={listing.cropType}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover relative z-10"
                 onError={(e) => {
                   const fallback = getCropFallbackImage(listing.cropType);
                   if (e.currentTarget.src !== fallback) {
@@ -397,11 +397,11 @@ export default function ListingDetailPage() {
                   }
                 }}
               />
-              <div className="absolute inset-0 bg-gradient-to-br from-emerald-800 via-forest-900 to-slate-900 -z-1 flex items-center justify-center text-white text-5xl font-extrabold select-none">
+              <div className="absolute inset-0 bg-gradient-to-br from-emerald-800 via-forest-900 to-slate-900 flex items-center justify-center text-white text-5xl font-extrabold select-none" style={{ zIndex: -1 }}>
                 {listing.cropType.slice(0, 2).toUpperCase()}
               </div>
 
-              <div className="absolute top-4 left-4 flex gap-2">
+              <div className="absolute top-4 left-4 flex gap-2 z-20">
                 <span className="bg-forest-800 text-white text-xs font-bold px-3 py-1 rounded-full shadow-xs">
                   Active Produce
                 </span>

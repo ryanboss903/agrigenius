@@ -619,7 +619,7 @@ export default function MarketplacePage() {
                     <img
                       src={item.image || getCropFallbackImage(item.cropType)}
                       alt={item.cropType}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 relative z-10"
                       onError={(e) => {
                         const fallback = getCropFallbackImage(item.cropType);
                         if (e.currentTarget.src !== fallback) {
@@ -628,14 +628,14 @@ export default function MarketplacePage() {
                       }}
                     />
                     {/* Fallback decorative gradient */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-900 via-forest-900 to-slate-900 -z-1 flex items-center justify-center text-white text-xl font-black select-none">
+                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-900 via-forest-900 to-slate-900 flex items-center justify-center text-white text-xl font-black select-none" style={{ zIndex: -1 }}>
                       {item.cropType.slice(0, 2).toUpperCase()}
                     </div>
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none z-20" />
 
                     {/* Top Left: Type Pill */}
-                    <div className="absolute top-2 left-2">
+                    <div className="absolute top-2 left-2 z-20">
                       <span
                         className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md text-white shadow-xs ${
                           item.type === "demand" ? "bg-amber-600" : "bg-emerald-700"
@@ -646,14 +646,14 @@ export default function MarketplacePage() {
                     </div>
 
                     {/* Top Right: Grade Pill */}
-                    <div className="absolute top-2 right-2">
+                    <div className="absolute top-2 right-2 z-20">
                       <span className="text-[10px] font-bold bg-white/90 dark:bg-slate-900/90 backdrop-blur-md text-slate-800 dark:text-slate-200 px-1.5 py-0.5 rounded-md shadow-2xs">
                         {item.grade}
                       </span>
                     </div>
 
                     {/* Quantity Badge on bottom of image */}
-                    <div className="absolute bottom-1.5 left-2 right-2 flex items-center justify-between text-white text-[10px] font-semibold drop-shadow-sm">
+                    <div className="absolute bottom-1.5 left-2 right-2 flex items-center justify-between text-white text-[10px] font-semibold drop-shadow-sm z-20">
                       <span className="truncate">📍 {item.county}</span>
                       <span className="font-bold shrink-0">{item.quantity} {item.unit}</span>
                     </div>
