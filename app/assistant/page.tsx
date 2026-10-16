@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import InstagramHeader from "@/components/navigation/InstagramHeader";
+import Link from "next/link";
 import { AssistantChatSkeleton } from "@/components/ui/Skeleton";
 
 interface ChatMessage {
@@ -12,21 +12,12 @@ interface ChatMessage {
   timestamp: string;
 }
 
-const INITIAL_MESSAGES: ChatMessage[] = [
-  {
-    id: "msg-1",
-    sender: "assistant",
-    text: "Habari mkulima! I am your AI Agronomist ('Daktari wa Shamba').\n\nYou can ask me anything about crop diseases, pest control, planting fertilizers, market prices in Kenya, or livestock care in English or Kiswahili.",
-    timestamp: "Just now",
-  },
-];
-
 const SUGGESTED_PROMPTS = [
-  "How do I control Fall Armyworm in young maize?",
-  "Best planting fertilizer for Trans Nzoia soils?",
-  "Current tomato prices in Wakulima Market Nairobi?",
-  "How to prepare soil for Hass Avocado seedlings?",
-  "Dawa gani inatibu kutu ya majani kwenye mahindi?",
+  "Control Fall Armyworm in maize",
+  "Best fertilizer for highland soils",
+  "Current tomato market prices",
+  "Prepare soil for avocado seedlings",
+  "How to cure onions for storage",
 ];
 
 function AssistantChatContent() {
@@ -34,22 +25,26 @@ function AssistantChatContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q");
 
-  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [mounted, setMounted] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const hasMessages = messages.length > 0;
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (initialQuery) {
+    if (initialQuery && mounted) {
       handleSendMessage(initialQuery);
     }
-  }, [initialQuery]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuery, mounted]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -71,7 +66,7 @@ function AssistantChatContent() {
       id: `usr-${Date.now()}`,
       sender: "user",
       text: text.trim(),
-      timestamp: "Now",
+      timestamp: new Date().toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" }),
     };
 
     setMessages((prev) => [...prev, userMsg]);
@@ -81,38 +76,40 @@ function AssistantChatContent() {
     }
     setIsTyping(true);
 
-    // Smart agronomic response engine (Groundable via Gemini 1.5 Flash / KALRO datasets)
     setTimeout(() => {
       let reply = "";
       const lower = text.toLowerCase();
 
       if (lower.includes("armyworm") || lower.includes("fall armyworm") || lower.includes("funza")) {
         reply =
-          "To control Fall Armyworm (FAW) effectively:\n\n1. **Early Scouting**: Inspect plants in the early morning or evening when caterpillars feed.\n2. **Organic/Biological**: Apply Neem extract (Azadirachtin) or handpick egg masses in small plots.\n3. **Chemical Application**: Spray Emamectin benzoate (e.g. Escort 19 EC) or Flubendiamide directly into the plant whorl.\n4. **Rotation**: Alternate chemical classes to prevent pesticide resistance.";
+          "To control Fall Armyworm (FAW) effectively:\n\n1. **Early Scouting** — Inspect plants in the early morning or evening when caterpillars feed.\n\n2. **Organic/Biological** — Apply Neem extract (Azadirachtin) or handpick egg masses in small plots.\n\n3. **Chemical Application** — Spray Emamectin benzoate (e.g. Escort 19 EC) or Flubendiamide directly into the plant whorl.\n\n4. **Rotation** — Alternate chemical classes to prevent pesticide resistance.";
       } else if (lower.includes("fertilizer") || lower.includes("planting") || lower.includes("mbolea")) {
         reply =
-          "For highland soils (such as Trans Nzoia, Uasin Gishu & Central Kenya):\n\n• **At Planting**: Apply NPK 23:23:0 or DAP at 50 kg per acre (1 bag) placed 5cm away from the seed to avoid scorching.\n• **Top Dressing**: Apply CAN (Calcium Ammonium Nitrate) at 50–75 kg per acre when maize reaches knee-height (4–6 weeks after emergence).\n• **Acidity**: Consider broadcasting 1 ton/ha of agricultural lime every 3 seasons if soil pH drops below 5.5.";
+          "For highland soils (Trans Nzoia, Uasin Gishu & Central Kenya):\n\n• **At Planting** — Apply NPK 23:23:0 or DAP at 50 kg per acre placed 5cm from the seed.\n\n• **Top Dressing** — Apply CAN at 50–75 kg/acre when maize reaches knee-height (4–6 weeks).\n\n• **Acidity** — Broadcast 1 ton/ha of agricultural lime every 3 seasons if soil pH is below 5.5.";
       } else if (lower.includes("price") || lower.includes("tomato") || lower.includes("market") || lower.includes("bei")) {
         reply =
-          "According to recent market observations recorded in national wholesale indices:\n\n• **Tomatoes (Grade 1 Cal-J)**: KES 4,200 – 4,800 per wooden crate in Wakulima Market (Nairobi).\n• **Dry White Maize (90kg bag)**: KES 3,700 – 3,900 at farm-gate in Rift Valley.\n• **Red Onions (90kg bag)**: KES 5,200 – 5,600 due to dry season harvest cycles.\n• **Hass Avocados**: KES 85 – 100/kg at export packhouses.";
+          "Current wholesale market observations:\n\n• **Tomatoes (Cal-J)** — KES 4,200 – 4,800 per crate at Wakulima Market, Nairobi.\n\n• **Dry White Maize** — KES 3,700 – 3,900 per 90kg bag at farm-gate in Rift Valley.\n\n• **Red Onions** — KES 5,200 – 5,600 per 90kg bag due to dry season.\n\n• **Hass Avocados** — KES 85 – 100/kg at export packhouses.";
       } else if (lower.includes("avocado") || lower.includes("parachichi")) {
         reply =
-          "For Hass Avocado Planting:\n\n1. **Dig Holes**: 60cm × 60cm × 60cm spaced 5m × 5m (approx. 160 trees/acre).\n2. **Soil Mix**: Mix topsoil with 2 buckets of well-rotted cattle or goat manure and 200g of Single Super Phosphate (SSP) or DAP.\n3. **Transplanting**: Cut polybag carefully, plant at level of collar, mulch immediately, and water with 15–20 liters.\n4. **Pruning**: Formative pruning in year 1–2 to encourage sturdy lateral branches.";
+          "For Hass Avocado planting:\n\n1. **Dig Holes** — 60cm × 60cm × 60cm, spaced 5m × 5m (≈160 trees/acre).\n\n2. **Soil Mix** — Mix topsoil with 2 buckets of well-rotted manure + 200g SSP or DAP.\n\n3. **Transplanting** — Cut polybag carefully, plant at collar level, mulch, water with 15–20L.\n\n4. **Pruning** — Formative pruning in year 1–2 for sturdy lateral branches.";
+      } else if (lower.includes("onion") || lower.includes("cure") || lower.includes("storage")) {
+        reply =
+          "Curing onions for long storage:\n\n1. **Field Cure** — After harvesting, leave onions on the ground for 2–3 days in dry weather.\n\n2. **Shade Cure** — Move to a well-ventilated shed for 7–14 days until necks are fully dry and papery.\n\n3. **Storage** — Store in mesh bags or wooden crates with good airflow. Avoid plastic bags.\n\n4. **Temperature** — Ideal storage at 0–4°C for long-term, or ambient in dry conditions for 2–3 months.";
       } else {
         reply =
-          "Thank you for reaching out! Based on Kenya Agricultural & Livestock Research Organization (KALRO) protocols:\n\n• **Good Agronomic Practices**: Ensure optimal planting depth, timely weed control within first 30 days, and soil moisture conservation.\n• **Pest Diagnostics**: If you observe leaf discoloration or curling, you can also use our **Crop Scanner** to run instant visual leaf analysis.\n\nWould you like recommended certified seed varieties, chemical dilution ratios, or wholesale buyer connections?";
+          "Based on KALRO agricultural protocols:\n\n• **Good Practices** — Ensure optimal planting depth, timely weed control within first 30 days, and soil moisture conservation.\n\n• **Pest Diagnostics** — If you observe leaf discoloration or curling, try the **Crop Scanner** for instant leaf analysis.\n\nWould you like certified seed varieties, chemical dilution ratios, or wholesale buyer connections?";
       }
 
       const botMsg: ChatMessage = {
         id: `bot-${Date.now()}`,
         sender: "assistant",
         text: reply,
-        timestamp: "Just now",
+        timestamp: new Date().toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" }),
       };
 
       setMessages((prev) => [...prev, botMsg]);
       setIsTyping(false);
-    }, 1100);
+    }, 1200);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -127,128 +124,190 @@ function AssistantChatContent() {
   }
 
   return (
-    <div className="h-full flex-1 flex flex-col bg-[#fafaf8] dark:bg-slate-950 overflow-hidden relative">
-      {/* 1. UNIVERSAL TOP APP NAVBAR */}
-      <InstagramHeader variant="glass" className="shrink-0 z-40" />
-
-      {/* Model & Status Sub-header */}
-      <div className="shrink-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-800 px-4 py-2 flex items-center justify-between">
-        <div className="flex items-center gap-2">
+    <div className="flex flex-col h-[100dvh] bg-[#fafaf8] dark:bg-slate-950">
+      {/* ─── TOP BAR ─── Clean, minimal — back button + title + camera shortcut */}
+      <header className="shrink-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-800/60 px-4 py-3 flex items-center justify-between z-40">
+        <div className="flex items-center gap-3">
           <button
             onClick={() => router.back()}
-            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors active:scale-95 shrink-0"
+            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors active:scale-95"
             aria-label="Go back"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-            Daktari wa Shamba (AI Agronomist)
-          </span>
+          <div>
+            <h1 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">AI Chat</h1>
+            <p className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">AgriGenius Assistant</p>
+          </div>
         </div>
-        <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold border border-emerald-500/20">
-          <span>⚡ AgriGenius Intelligence</span>
+
+        <div className="flex items-center gap-2">
+          {/* Camera → Scan shortcut */}
+          <Link
+            href="/scan"
+            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors active:scale-95"
+            aria-label="Scan crop"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </Link>
+          {/* New Chat */}
+          <button
+            onClick={() => setMessages([])}
+            className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors active:scale-95"
+            aria-label="New chat"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+          </button>
         </div>
-      </div>
+      </header>
 
-      {/* 2. MESSAGES SCROLL AREA (THE ONLY SCROLLABLE AREA) */}
-      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4 max-w-3xl mx-auto w-full overscroll-contain">
-        {messages.map((m) => {
-          const isUser = m.sender === "user";
-          return (
-            <div
-              key={m.id}
-              className={`flex items-end gap-2.5 ${isUser ? "justify-end" : "justify-start"}`}
-            >
-              {!isUser && (
-                <div className="w-8 h-8 rounded-full bg-[#14532d] text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs">
-                  🌾
-                </div>
-              )}
+      {/* ─── MESSAGES AREA ─── Scrollable, fills all space between header and input */}
+      <div
+        ref={messagesContainerRef}
+        className="flex-1 overflow-y-auto overscroll-contain"
+      >
+        {!hasMessages ? (
+          /* ─── EMPTY STATE — Large greeting like the reference ─── */
+          <div className="h-full flex flex-col items-center justify-center px-6 pb-8">
+            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#14532d] to-emerald-600 flex items-center justify-center mb-5 shadow-lg shadow-emerald-900/20">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight text-center">
+              Hello, Farmer
+            </h2>
+            <p className="text-sm text-slate-400 dark:text-slate-500 mt-1.5 text-center max-w-xs">
+              How can I help you today?
+            </p>
 
-              <div
-                className={`max-w-[85%] sm:max-w-[75%] p-4 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-line shadow-2xs ${
-                  isUser
-                    ? "bg-[#14532d] text-white rounded-br-xs font-medium"
-                    : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-bl-xs border border-slate-200/80 dark:border-slate-800"
-                }`}
-              >
-                {m.text}
-                <span
-                  className={`block text-[10px] mt-1.5 ${
-                    isUser ? "text-emerald-200 text-right" : "text-slate-400 dark:text-slate-500"
-                  }`}
+            {/* Suggestion chips — grid layout like the reference */}
+            <div className="grid grid-cols-2 gap-2 mt-8 w-full max-w-sm">
+              {SUGGESTED_PROMPTS.map((prompt, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => handleSendMessage(prompt)}
+                  className="text-left text-xs font-medium bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 px-3.5 py-3 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-[0.97] leading-snug"
                 >
-                  {m.timestamp}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-
-        {isTyping && (
-          <div className="flex items-end gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#14532d] text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs">
-              🌾
-            </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-3.5 rounded-2xl rounded-bl-xs flex items-center gap-1.5 shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-bounce" />
-              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-bounce [animation-delay:0.2s]" />
-              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-bounce [animation-delay:0.4s]" />
+                  {prompt}
+                </button>
+              ))}
             </div>
           </div>
+        ) : (
+          /* ─── CHAT MESSAGES ─── */
+          <div className="px-4 sm:px-6 py-5 space-y-5 max-w-3xl mx-auto w-full">
+            {messages.map((m) => {
+              const isUser = m.sender === "user";
+              return (
+                <div
+                  key={m.id}
+                  className={`flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}
+                >
+                  {!isUser && (
+                    <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#14532d] to-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                      </svg>
+                    </div>
+                  )}
+
+                  <div
+                    className={`max-w-[82%] sm:max-w-[72%] ${
+                      isUser
+                        ? "bg-[#14532d] text-white rounded-[20px] rounded-br-md px-4 py-3"
+                        : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-[20px] rounded-bl-md px-4 py-3 border border-slate-200/60 dark:border-slate-800/60"
+                    }`}
+                  >
+                    <div className="text-[13px] sm:text-sm leading-relaxed whitespace-pre-line">
+                      {m.text}
+                    </div>
+                    <span
+                      className={`block text-[10px] mt-2 ${
+                        isUser ? "text-emerald-300/80 text-right" : "text-slate-400 dark:text-slate-500"
+                      }`}
+                    >
+                      {m.timestamp}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+
+            {isTyping && (
+              <div className="flex gap-3">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#14532d] to-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                </div>
+                <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/60 px-4 py-3.5 rounded-[20px] rounded-bl-md flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 animate-bounce" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 animate-bounce [animation-delay:0.15s]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500 animate-bounce [animation-delay:0.3s]" />
+                </div>
+              </div>
+            )}
+            <div ref={messagesEndRef} className="h-1" />
+          </div>
         )}
-        <div ref={messagesEndRef} className="h-2" />
       </div>
 
-      {/* 3. QUICK SUGGESTION PILLS */}
-      <div className="shrink-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200/60 dark:border-slate-800/60 px-3 sm:px-4 py-2">
-        <div className="max-w-3xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar">
-          {SUGGESTED_PROMPTS.map((prompt, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => handleSendMessage(prompt)}
-              className="text-[11px] font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-emerald-800 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 px-3 py-1 rounded-full shrink-0 transition-all shadow-2xs active:scale-95"
-            >
-              {prompt}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 4. DOCKED FULLSCREEN TEXTAREA (LAST POSSIBLE PART AT BOTTOM, NEVER PUSHED DOWN) */}
-      <div className="shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800 px-3 sm:px-4 py-2.5 shadow-lg z-30">
+      {/* ─── INPUT BAR ─── Clean, docked at bottom, never scrolls */}
+      <div className="shrink-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/60 dark:border-slate-800/60 px-3 sm:px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] z-30">
         <div className="max-w-3xl mx-auto flex items-end gap-2">
-          <div className="flex-1 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl px-3 py-2 focus-within:ring-2 focus-within:ring-emerald-600 focus-within:bg-white dark:focus-within:bg-slate-800 transition-all flex items-end">
+          {/* Camera / attachment button */}
+          <Link
+            href="/scan"
+            className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-colors active:scale-95 shrink-0 mb-0.5"
+            aria-label="Scan crop"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 8v8M8 12h8" />
+            </svg>
+          </Link>
+
+          {/* Text input */}
+          <div className="flex-1 bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 rounded-[22px] px-4 py-2.5 focus-within:ring-2 focus-within:ring-emerald-500/40 focus-within:border-emerald-500/30 focus-within:bg-white dark:focus-within:bg-slate-800 transition-all flex items-end">
             <textarea
               ref={textareaRef}
               rows={1}
-              placeholder="Ask Daktari wa Shamba (pests, fertilizers, prices, soil)..."
+              placeholder="Ask anything..."
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={handleKeyDown}
-              className="w-full bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none resize-none max-h-28 leading-snug py-0.5"
+              className="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none resize-none max-h-28 leading-snug py-0"
             />
           </div>
 
+          {/* Send button */}
           <button
             type="button"
             onClick={() => handleSendMessage()}
             disabled={!inputText.trim() || isTyping}
-            className="bg-[#14532d] hover:bg-emerald-800 disabled:opacity-40 text-white p-2.5 sm:p-3 rounded-2xl transition-all shrink-0 shadow-sm active:scale-95 mb-0.5"
-            title="Send Message"
+            className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-95 mb-0.5 ${
+              inputText.trim()
+                ? "bg-[#14532d] hover:bg-[#0f4023] text-white shadow-sm"
+                : "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500"
+            }`}
+            title="Send"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
             </svg>
           </button>
         </div>
-        <p className="text-[10px] text-center text-slate-400 dark:text-slate-500 mt-1.5">
-          AgriGenius Intelligence • Grounded in KALRO and Ministry of Agriculture guidelines
-        </p>
       </div>
     </div>
   );

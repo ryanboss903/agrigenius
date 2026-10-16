@@ -6,7 +6,7 @@ import DesktopNav from "@/components/navigation/DesktopNav";
 import PwaInstaller from "@/components/pwa/PwaInstaller";
 
 // Only hide navigation bars on pure fullscreen auth & onboarding flows
-const FULLSCREEN_ROUTES = ["/splash", "/login", "/signup", "/onboarding"];
+const FULLSCREEN_ROUTES = ["/splash", "/login", "/signup", "/onboarding", "/assistant"];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
