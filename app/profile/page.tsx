@@ -1,8 +1,11 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
+import InstagramHeader from "@/components/navigation/InstagramHeader";
+import { ProfileSkeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/lib/auth/AuthContext";
 import UserAvatar from "@/components/ui/UserAvatar";
 import LocationPill from "@/components/ui/LocationPill";
@@ -10,6 +13,11 @@ import LocationPill from "@/components/ui/LocationPill";
 export default function ProfilePage() {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const farmerName = user?.full_name || "Farmer";
   const farmerPhone = user?.phone_number || "+254 7XX XXX XXX";
@@ -22,8 +30,12 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] pb-32 pt-3">
-      <div className="max-w-2xl mx-auto px-4 sm:px-6">
+    <div className="min-h-screen bg-[#fafaf8] pb-32">
+      <InstagramHeader variant="glass" className="sticky top-0 z-40" />
+      {!mounted ? (
+        <ProfileSkeleton />
+      ) : (
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-3">
         <PageHeader
           title="Account & Farm Profile"
           subtitle="Manage your personal details, credentials, and verification status"
@@ -167,6 +179,7 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

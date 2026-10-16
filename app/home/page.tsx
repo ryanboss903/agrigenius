@@ -7,6 +7,7 @@ import { useThemeLanguage } from "@/lib/context/ThemeLanguageContext";
 import { api } from "@/lib/api/client";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { HomeSkeleton } from "@/components/ui/Skeleton";
+import InstagramHeader from "@/components/navigation/InstagramHeader";
 
 /* ─── Fallback data ──────────────────────────────────────────────── */
 
@@ -203,6 +204,11 @@ export default function HomePage() {
   const farmerName = user?.full_name || "Farmer";
   const firstName = farmerName.split(" ")[0];
   const farmerCounty = user?.county || "Trans Nzoia";
+  const exactLocation =
+    (user?.subcounty ? `${user.subcounty}, ${user.county || ""}` : "") ||
+    ((user as any)?.sub_county ? `${(user as any).sub_county}, ${user?.county || ""}` : "") ||
+    ((user as any)?.location ? `${(user as any).location}` : "") ||
+    (user?.county ? `${user.county} County` : "Trans Nzoia, Kenya");
   const soilInfo = SOIL_REGIONAL_DATA[farmerCounty] || DEFAULT_SOIL;
 
   /* ── Fetch real data ─────────────────────────────────────────── */
@@ -317,44 +323,29 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#fafaf8]">
-      {/* ────────────────────────── TOP HEADER ────────────────────────── */}
-      <header className="sticky top-0 z-40 bg-[#fafaf8]/90 backdrop-blur-lg">
-        <div className="max-w-lg mx-auto px-5 py-3 flex items-center justify-between">
-          <Link href="/profile" className="flex items-center gap-3 active:scale-95 transition-transform group">
+      {/* ────────────────────────── 1. UNIVERSAL TOP APP NAVBAR ────────────────────────── */}
+      <InstagramHeader variant="glass" className="sticky top-0 z-40" />
+
+      {/* ────────────────────────── 2. GREETING SUB-BAR (DOUBLE NAVBAR) ────────────────────────── */}
+      <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+        <div className="max-w-lg mx-auto px-5 py-2.5 flex items-center justify-between gap-3">
+          <Link href="/profile" className="flex items-center gap-3 active:scale-95 transition-transform group min-w-0">
             <UserAvatar name={farmerName} size="sm" />
-            <div>
-              <p className="text-lg font-bold text-slate-900 leading-tight group-hover:text-forest-800 transition-colors">
-                {getGreeting()}, <span className="text-forest-800">{firstName}</span>
+            <div className="min-w-0">
+              <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight group-hover:text-emerald-700 transition-colors truncate">
+                {getGreeting()}, <span className="text-[#14532d] dark:text-emerald-400 font-extrabold">{firstName}</span>
               </p>
-              <p className="text-[11px] text-slate-400 font-medium">{getFormattedDate()}</p>
+              <p className="text-[10px] sm:text-[11px] text-slate-400 dark:text-slate-500 font-medium">{getFormattedDate()}</p>
             </div>
           </Link>
 
-          <div className="flex items-center gap-2">
-            {/* Language toggle */}
-            <button
-              onClick={toggleLanguage}
-              className="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-600 active:scale-95 transition-transform shadow-sm"
-              title={`Switch to ${language === "en" ? "Kiswahili" : "English"}`}
-            >
-              {language === "en" ? "SW" : "EN"}
-            </button>
-
-            {/* Notification bell */}
-            <Link
-              href="/notifications"
-              className="relative w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center active:scale-95 transition-transform shadow-sm"
-              title="Notifications"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-red-500 ring-2 ring-[#fafaf8]" />
-            </Link>
+          {/* Location Badge (no language switcher or notification bell in sub-bar) */}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-xs font-bold shrink-0 shadow-2xs">
+            <span className="text-xs">📍</span>
+            <span className="truncate max-w-[125px] font-mono text-[11px]">{exactLocation}</span>
           </div>
         </div>
-      </header>
+      </div>
 
       <main className="max-w-lg mx-auto px-5 space-y-5 pb-4">
         {isLoadingData ? (
@@ -379,8 +370,8 @@ export default function HomePage() {
         {/* ────────────────────── WEATHER CARD ────────────────────────── */}
         <section className="rounded-3xl bg-white border border-slate-200/80 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold text-slate-900">Today&apos;s Weather</h2>
-            <span className="text-[11px] text-slate-400 font-medium">{farmerCounty} County</span>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">Today&apos;s Weather</h2>
+            <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">📍 {exactLocation}</span>
           </div>
 
           <div className="flex items-center gap-4 mb-4">
@@ -500,93 +491,113 @@ export default function HomePage() {
         </section>
 
         {/* ────────────────── MY FARM & SOIL INTELLIGENCE HUB ─────────────── */}
-        <section id="my-farm" className="scroll-mt-20 rounded-3xl bg-white border border-slate-200/80 p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-forest-800 bg-forest-50 px-2 py-0.5 rounded-md">
-                  {language === "en" ? "My Farm Intelligence" : "Shamba Langu"}
-                </span>
-                <span className="text-[10px] text-slate-400 font-mono">KALRO / KSS Profile</span>
-              </div>
-              <h2 className="text-base font-bold text-slate-900 mt-1">
-                {farmerCounty} {language === "en" ? "Soil & Agronomy Hub" : "Data za Udongo"}
-              </h2>
+        <section id="my-farm" className="scroll-mt-20 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div className="pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-md font-mono border border-emerald-500/20">
+                KALRO / KSS Soil Intelligence
+              </span>
+              <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
+                📍 {exactLocation}
+              </span>
             </div>
-            <Link
-              href="/assistant?q=What are the best fertilizer practices for my soil?"
-              className="text-xs font-bold text-forest-800 bg-forest-50 hover:bg-forest-100 px-3 py-1.5 rounded-xl transition-colors shrink-0"
-            >
-              Ask AI Agronomist →
-            </Link>
+            <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1.5 font-display tracking-tight">
+              {language === "en" ? "My Farm Soil & Agronomy Hub" : "Kituo cha Udongo wa Shamba Langu"}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              {language === "en" ? `Precision agronomic profile for ${exactLocation}` : `Uchambuzi wa udongo wa ${exactLocation}`}
+            </p>
           </div>
 
           {/* Pedological Classification Banner */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
-            <span className="text-[10px] font-bold text-forest-800 uppercase font-mono block">
+          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+            <span className="text-[10px] font-bold text-forest-800 dark:text-emerald-400 uppercase font-mono block">
               Pedological Soil Type
             </span>
-            <p className="text-sm font-bold text-slate-900 mt-0.5">{soilInfo.soilType}</p>
-            <p className="text-xs text-slate-500 mt-1 leading-snug">{soilInfo.drainage}</p>
+            <p className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">{soilInfo.soilType}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">{soilInfo.drainage}</p>
           </div>
 
           {/* 4 Soil Metrics Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-              <span className="text-[10px] text-slate-400 uppercase font-mono block">Reaction pH</span>
-              <span className="text-sm font-extrabold text-forest-900 mt-0.5 block">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-mono block">Reaction pH</span>
+              <span className="text-sm font-extrabold text-forest-900 dark:text-emerald-300 mt-0.5 block">
                 {soilInfo.phRange.split(" ")[0]}
               </span>
-              <span className="text-[10px] text-emerald-700 font-medium">Optimal acidity</span>
+              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">Optimal acidity</span>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-              <span className="text-[10px] text-slate-400 uppercase font-mono block">Organic Matter</span>
-              <span className="text-sm font-extrabold text-slate-900 mt-0.5 block">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-mono block">Organic Matter</span>
+              <span className="text-sm font-extrabold text-slate-900 dark:text-white mt-0.5 block">
                 {soilInfo.organicMatter.split(" ")[0]}
               </span>
-              <span className="text-[10px] text-forest-700 font-medium">Active humus</span>
+              <span className="text-[10px] text-forest-700 dark:text-emerald-400 font-medium">Active humus</span>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-              <span className="text-[10px] text-slate-400 uppercase font-mono block">Drainage Class</span>
-              <span className="text-sm font-extrabold text-slate-900 mt-0.5 block truncate">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-mono block">Drainage Class</span>
+              <span className="text-sm font-extrabold text-slate-900 dark:text-white mt-0.5 block truncate">
                 Well-Drained
               </span>
-              <span className="text-[10px] text-slate-500 font-medium">Low waterlogging</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Low waterlogging</span>
             </div>
 
-            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-              <span className="text-[10px] text-slate-400 uppercase font-mono block">Fertilizer Need</span>
-              <span className="text-sm font-extrabold text-slate-900 mt-0.5 block truncate">
+            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+              <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-mono block">Fertilizer Need</span>
+              <span className="text-sm font-extrabold text-slate-900 dark:text-white mt-0.5 block truncate">
                 Basal + CAN
               </span>
-              <span className="text-[10px] text-amber-700 font-medium">Split dose</span>
+              <span className="text-[10px] text-amber-700 dark:text-amber-400 font-medium">Split dose</span>
             </div>
           </div>
 
           {/* Fertility Guidance Advice */}
-          <div className="p-3 rounded-2xl bg-forest-50/60 border border-forest-100/80 text-xs text-slate-700 leading-relaxed">
-            <strong className="text-forest-900 block font-semibold mb-0.5">Recommended Field Management:</strong>
+          <div className="p-3 rounded-2xl bg-forest-50/60 dark:bg-emerald-950/30 border border-forest-100/80 dark:border-emerald-800/40 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+            <strong className="text-forest-900 dark:text-emerald-300 block font-semibold mb-0.5">Recommended Field Management:</strong>
             {soilInfo.fertilityGuidance}
           </div>
 
           {/* Suitable Regional Crops */}
           <div>
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
+            <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">
               Highest Yielding Regional Crops
             </span>
             <div className="flex flex-wrap gap-1.5">
               {soilInfo.suitableCrops.map((c: string) => (
                 <span
                   key={c}
-                  className="text-xs font-semibold bg-slate-100 text-slate-800 px-2.5 py-1 rounded-lg border border-slate-200/60"
+                  className="text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-2.5 py-1 rounded-lg border border-slate-200/60 dark:border-slate-700"
                 >
                   🌱 {c}
                 </span>
               ))}
             </div>
           </div>
+
+          {/* Prominent Ask AI Agronomist CTA Banner Button at bottom */}
+          <Link
+            href="/assistant?q=What are the best fertilizer and soil management practices for my farm?"
+            className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-[#052e16] via-[#14532d] to-emerald-700 hover:brightness-110 text-white shadow-md shadow-emerald-950/20 transition-all active:scale-[0.98] group mt-2"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center text-xl shrink-0">
+                🌱
+              </div>
+              <div className="text-left">
+                <p className="text-[10px] font-black tracking-wider uppercase text-emerald-300 font-mono">
+                  {language === "en" ? "AI AGRONOMIST ADVISORY" : "USHAURI WA DAKTARI WA SHAMBA"}
+                </p>
+                <p className="text-xs sm:text-sm font-extrabold text-white leading-tight">
+                  {language === "en" ? "Ask AI Agronomist About Your Soil" : "Muulize Daktari AI kuhusu Udongo Wako"}
+                </p>
+              </div>
+            </div>
+            <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white group-hover:translate-x-1 transition-transform shrink-0 font-black">
+              →
+            </div>
+          </Link>
         </section>
 
         {/* ────────────────── FEATURED LISTINGS (3 MAX) ──────────────── */}

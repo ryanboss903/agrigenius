@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
+import InstagramHeader from "@/components/navigation/InstagramHeader";
+import { ScanSkeleton } from "@/components/ui/Skeleton";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { api } from "@/lib/api/client";
 
@@ -112,6 +114,11 @@ export default function CropScanPage() {
   const [analyzing, setAnalyzing] = useState(false);
   const [statusText, setStatusText] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -216,8 +223,12 @@ export default function CropScanPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] pb-32 pt-3">
-      <div className="max-w-2xl mx-auto px-4 sm:px-6">
+    <div className="min-h-screen bg-[#fafaf8] pb-32">
+      <InstagramHeader variant="glass" className="sticky top-0 z-40" />
+      {!mounted ? (
+        <ScanSkeleton />
+      ) : (
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-3">
         <PageHeader
           title="Crop Disease AI Scanner"
           subtitle="Follow the 3-step photography guide for 99% PCPB-calibrated diagnostic accuracy"
@@ -468,7 +479,8 @@ export default function CropScanPage() {
             <li><strong className="text-gray-800">Underside photo:</strong> Captures powdery mildew or rust spore pustules often hidden below.</li>
           </ul>
         </div>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

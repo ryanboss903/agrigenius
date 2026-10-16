@@ -392,7 +392,10 @@ export default function MarketplacePage() {
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 pt-4 pb-28 space-y-4 sm:space-y-5">
+      {loading ? (
+        <MarketplaceSkeleton />
+      ) : (
+        <main className="max-w-7xl mx-auto px-3.5 sm:px-6 pt-4 pb-28 space-y-4 sm:space-y-5">
         {/* ────────────────────────── 3. LIVE COMMODITY PRICES CAROUSEL ────────────────────────── */}
         <section className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800 p-3 sm:p-4 shadow-2xs">
           <div className="flex items-center justify-between mb-2.5 px-1">
@@ -604,10 +607,7 @@ export default function MarketplacePage() {
 
         {/* ────────────────────────── 5. AMAZON-STYLE 2-BY-2 PRODUCT CARDS ────────────────────────── */}
         <section>
-          {loading ? (
-            <MarketplaceSkeleton />
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
               {filteredListings.map((item) => (
                 <Link
                   key={item.id}
@@ -692,7 +692,6 @@ export default function MarketplacePage() {
                 </Link>
               ))}
             </div>
-          )}
 
           {/* Empty State */}
           {filteredListings.length === 0 && !loading && (
@@ -723,6 +722,7 @@ export default function MarketplacePage() {
           )}
         </section>
       </main>
+      )}
     </div>
   );
 }
