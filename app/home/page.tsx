@@ -8,6 +8,7 @@ import { api } from "@/lib/api/client";
 import UserAvatar from "@/components/ui/UserAvatar";
 import { HomeSkeleton } from "@/components/ui/Skeleton";
 import InstagramHeader from "@/components/navigation/InstagramHeader";
+import LocationSelectorModal from "@/components/ui/LocationSelectorModal";
 import { getCropFallbackImage } from "@/lib/data/crops";
 
 /* ─── Fallback data ──────────────────────────────────────────────── */
@@ -94,6 +95,114 @@ const SOIL_REGIONAL_DATA: Record<string, any> = {
     suitableCrops: ["Wheat", "Maize", "Barley", "Canola", "Dairy Pasture"],
     fertilityGuidance:
       "Soil acidity requires agricultural calcitic lime. Use DAP or Mavuno Planting Fertilizer followed by Urea/CAN top-dressing.",
+  },
+  "Murang'a": {
+    soilType: "Humic Nitisols (Kikuyu Red Loam)",
+    phRange: "5.5 – 6.2 (Balanced Acidic)",
+    organicMatter: "High (3.8%)",
+    drainage: "Deep and well-drained volcanic slopes",
+    suitableCrops: ["Hass Avocado", "Coffee", "Tea", "French Beans", "Sweet Potatoes"],
+    fertilityGuidance:
+      "High phosphorus fixation requires micro-dosed planting phosphate. Mulch slopes to arrest erosion and maintain active mycelium.",
+  },
+  "Kiambu": {
+    soilType: "Eutric Nitisols & Volcanic Loam",
+    phRange: "5.8 – 6.4 (Fertile Highlands)",
+    organicMatter: "High (3.9%)",
+    drainage: "Free draining with superior water conservation",
+    suitableCrops: ["Coffee", "Avocados", "Dairy Napier", "Tomatoes", "Cabbages"],
+    fertilityGuidance:
+      "Apply well-decomposed farmyard manure. Top-dress with CAN or ammonium sulphate after early rains.",
+  },
+  "Nyeri": {
+    soilType: "Andosols & Mollic Nitisols",
+    phRange: "5.6 – 6.2 (Sub-humid Highland)",
+    organicMatter: "Very High (4.4%)",
+    drainage: "Excellent structure on Aberdare/Mt Kenya slopes",
+    suitableCrops: ["Arabica Coffee", "Highland Tea", "Irish Potatoes", "Horticulture"],
+    fertilityGuidance:
+      "Incorporate agricultural lime in tea/potato transitions. Regular foliar zinc and boron during flowering.",
+  },
+  "Nakuru": {
+    soilType: "Vitric Andosols & Phaeozems",
+    phRange: "6.2 – 6.8 (Neutral to Slightly Acidic)",
+    organicMatter: "Moderate (3.1%)",
+    drainage: "Light, porous volcanic ash with moderate retention",
+    suitableCrops: ["Maize", "Irish Potatoes", "Wheat", "Barley", "Pyrethrum"],
+    fertilityGuidance:
+      "Apply Mavuno or NPK 17:17:17 at planting. Guard against light moisture stress with conservation tillage and crop residue cover.",
+  },
+  "Kisii": {
+    soilType: "Deep Mollic Nitisols & Red Clay Loam",
+    phRange: "5.2 – 5.8 (Strongly to Moderately Acidic)",
+    organicMatter: "High (4.2%)",
+    drainage: "High rainfall infiltration, steep ridge stability",
+    suitableCrops: ["Tea", "Bananas (Matoke)", "Maize", "Finger Millet", "Avocados"],
+    fertilityGuidance:
+      "Acidity limits phosphorus availability; broadcast calcitic agricultural lime (2 tons/ha) before planting. High response to foliar magnesium.",
+  },
+  "Kakamega": {
+    soilType: "Humic Ferralsols & Dystric Nitisols",
+    phRange: "5.4 – 6.0 (Tropical Humid Acidic)",
+    organicMatter: "Medium (3.3%)",
+    drainage: "Deep, well-weathered red clay",
+    suitableCrops: ["Sugarcane", "Maize", "Beans", "Indigenous Vegetables", "Soybeans"],
+    fertilityGuidance:
+      "Recharge soil organic carbon with green manure legumes. Use compound fertilizers enriched with sulfur (NPK+S).",
+  },
+  "Bungoma": {
+    soilType: "Humic Acrisols & Ferralsols",
+    phRange: "5.5 – 6.1 (Sub-humid Lake Basin)",
+    organicMatter: "Medium (3.0%)",
+    drainage: "Good permeability with deep root penetration",
+    suitableCrops: ["Maize", "Sugarcane", "Sweet Potatoes", "Beans", "Groundnuts"],
+    fertilityGuidance:
+      "Split nitrogen application: 50% at 3 weeks, 50% at knee-high. Supplement with zinc sulfate for high-yield maize hybrids.",
+  },
+  "Kericho": {
+    soilType: "Volcanic Andosols & Humic Nitisols",
+    phRange: "4.8 – 5.5 (Acidic Highland)",
+    organicMatter: "Very High (4.6%)",
+    drainage: "Exceptional drainage under high rainfall regimes",
+    suitableCrops: ["Tea", "Maize", "Dairy Pasture", "Irish Potatoes", "Cabbages"],
+    fertilityGuidance:
+      "NPK 25:5:5 or enriched blends for tea estates. Food crops require lime buffering to raise pH above 5.8.",
+  },
+  "Bomet": {
+    soilType: "Phaeozems & Humic Nitisols",
+    phRange: "5.6 – 6.2 (Sub-humid South Rift)",
+    organicMatter: "High (3.7%)",
+    drainage: "Deep loamy clay with high cation exchange",
+    suitableCrops: ["Tea", "Maize", "Dairy Fodder", "Sweet Potatoes", "Onions"],
+    fertilityGuidance:
+      "High phosphorus response. Apply basal fertilizer 5cm beside seed furrow to prevent seed scorching.",
+  },
+  "Machakos": {
+    soilType: "Chromic Luvisols & Ferric Ferralsols",
+    phRange: "6.2 – 7.0 (Near Neutral Semi-Arid)",
+    organicMatter: "Low–Medium (2.1%)",
+    drainage: "Moderate, prone to surface crusting",
+    suitableCrops: ["Pigeon Peas", "Green Grams (Ndengu)", "Drought Maize", "Cowpeas", "Mangoes"],
+    fertilityGuidance:
+      "Maximize moisture harvesting with tied ridges or zai pits. Combine 5 tons/ha boma manure with micro-dosed planting fertilizer.",
+  },
+  "Meru": {
+    soilType: "Humic Andosols & Eutric Nitisols",
+    phRange: "5.8 – 6.5 (Rich Volcanic Slopes)",
+    organicMatter: "Very High (4.3%)",
+    drainage: "Excellent permeability on eastern Mt Kenya slopes",
+    suitableCrops: ["Miraa (Khat)", "Arabica Coffee", "Potatoes", "Bananas", "Macadamia"],
+    fertilityGuidance:
+      "High natural fertility. Maintain micronutrient balance (boron, zinc) and regular organic compost top-dressing.",
+  },
+  "Kilifi": {
+    soilType: "Sandy Alluvial & Coastal Arenosols",
+    phRange: "6.5 – 7.2 (Slightly Alkaline/Coastal)",
+    organicMatter: "Low (1.4%)",
+    drainage: "Excessive to rapid drainage, low moisture retention",
+    suitableCrops: ["Cashew Nuts", "Coconuts", "Cassava", "Mangoes", "Cowpeas"],
+    fertilityGuidance:
+      "Heavy mulching essential to retain coastal humidity. Split fertilizer into 3-4 small applications to prevent leaching.",
   },
 };
 
@@ -208,6 +317,7 @@ export default function HomePage() {
   const [listings, setListings] = useState(LISTING_FALLBACK);
   const [recentScans, setRecentScans] = useState<any[]>([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
+  const [locationModalOpen, setLocationModalOpen] = useState(false);
 
   const farmerName = user?.full_name || "Farmer";
   const firstName = farmerName.split(" ")[0];
@@ -219,31 +329,55 @@ export default function HomePage() {
     (user?.county ? `${user.county} County` : "Trans Nzoia, Kenya");
   const soilInfo = SOIL_REGIONAL_DATA[farmerCounty] || DEFAULT_SOIL;
 
+  /* ── Load weather dynamically for county & coordinates ───────── */
+  const fetchWeatherForLocation = async (
+    countyName = farmerCounty,
+    lat?: number | null,
+    lng?: number | null
+  ) => {
+    try {
+      const latitude = lat ?? user?.latitude ?? undefined;
+      const longitude = lng ?? user?.longitude ?? undefined;
+      const res = await api.weather.getForecast(countyName, latitude, longitude);
+      if (res?.forecast && Array.isArray(res.forecast)) {
+        const mapped = res.forecast.map((f: any, idx: number) => ({
+          day: idx === 0 ? "Today" : idx === 1 ? "Tomorrow" : f.day || "Day 3",
+          date: f.date || "",
+          temp: String(f.maxTemp ?? f.temp ?? 23),
+          minTemp: String(f.minTemp ?? 14),
+          condition: f.condition || "Clear",
+          rain: String(f.rain ?? 0),
+          humidity: String(f.humidity ?? 60),
+          wind: String(f.wind ?? 12),
+          advisory: f.advisory || "Standard field conditions.",
+          advisoryType: f.advisoryType || "good",
+        }));
+        if (mapped.length > 0) setWeatherDays(mapped);
+      }
+    } catch (e) {
+      console.warn("Offline weather:", e);
+    }
+  };
+
+  /* ── Listen for global location updates ──────────────────────── */
+  useEffect(() => {
+    const handleLocationEvent = (e: any) => {
+      const detail = e.detail;
+      if (detail && detail.county) {
+        fetchWeatherForLocation(detail.county, detail.latitude, detail.longitude);
+      }
+    };
+
+    window.addEventListener("agrigenius:location-updated", handleLocationEvent);
+    return () => window.removeEventListener("agrigenius:location-updated", handleLocationEvent);
+  }, []);
+
   /* ── Fetch real data ─────────────────────────────────────────── */
   useEffect(() => {
     let alive = true;
 
     async function loadWeather() {
-      try {
-        const res = await api.weather.getForecast(farmerCounty);
-        if (res?.forecast && Array.isArray(res.forecast) && alive) {
-          const mapped = res.forecast.map((f: any, idx: number) => ({
-            day: idx === 0 ? "Today" : idx === 1 ? "Tomorrow" : f.day || "Day 3",
-            date: f.date || "",
-            temp: String(f.maxTemp ?? f.temp ?? 23),
-            minTemp: String(f.minTemp ?? 14),
-            condition: f.condition || "Clear",
-            rain: String(f.rain ?? 0),
-            humidity: String(f.humidity ?? 60),
-            wind: String(f.wind ?? 12),
-            advisory: f.advisory || "Standard field conditions.",
-            advisoryType: f.advisoryType || "good",
-          }));
-          if (mapped.length > 0) setWeatherDays(mapped);
-        }
-      } catch (e) {
-        console.warn("Offline weather:", e);
-      }
+      await fetchWeatherForLocation(farmerCounty, user?.latitude, user?.longitude);
     }
 
     async function loadPrices() {
@@ -366,14 +500,20 @@ export default function HomePage() {
             </div>
           </Link>
 
-          {/* Refined Location Badge */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 shrink-0 shadow-2xs">
-            <svg className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          {/* Refined Interactive Location Badge */}
+          <button
+            type="button"
+            onClick={() => setLocationModalOpen(true)}
+            title="Tap to change farm location or refresh live GPS"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/90 dark:bg-slate-800/90 hover:bg-emerald-50 dark:hover:bg-slate-700/80 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 shrink-0 shadow-2xs group active:scale-95 transition-all cursor-pointer"
+          >
+            <svg className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
               <circle cx="12" cy="10" r="3" />
             </svg>
-            <span className="truncate max-w-[130px] sm:max-w-[160px] font-bold text-[11px]">{exactLocation}</span>
-          </div>
+            <span className="truncate max-w-[120px] sm:max-w-[155px] font-bold text-[11px]">{exactLocation}</span>
+            <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold ml-0.5">▾</span>
+          </button>
         </div>
       </div>
 
@@ -401,13 +541,19 @@ export default function HomePage() {
         <section className="rounded-3xl bg-white border border-slate-200/80 p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-bold text-slate-900 dark:text-white">Today&apos;s Weather</h2>
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 text-[11px] font-bold">
-              <svg className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <button
+              type="button"
+              onClick={() => setLocationModalOpen(true)}
+              title="Click to change location or refresh GPS"
+              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 text-[11px] font-bold active:scale-95 transition-all group cursor-pointer"
+            >
+              <svg className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
               <span>{exactLocation}</span>
-            </div>
+              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium ml-0.5">Change ↻</span>
+            </button>
           </div>
 
           <div className="flex items-center gap-4 mb-4">
@@ -533,13 +679,19 @@ export default function HomePage() {
               <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-md font-mono border border-emerald-500/20">
                 KALRO / KSS Soil Intelligence
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-200/80 dark:border-slate-700/80">
-                <svg className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <button
+                type="button"
+                onClick={() => setLocationModalOpen(true)}
+                title="Click to change farm location"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800/80 dark:hover:bg-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200/80 dark:border-slate-700/80 active:scale-95 transition-all group cursor-pointer"
+              >
+                <svg className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
                 <span>{exactLocation}</span>
-              </span>
+                <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium ml-0.5">Change</span>
+              </button>
             </div>
             <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1.5 font-display tracking-tight">
               {language === "en" ? "My Farm Soil & Agronomy Hub" : "Kituo cha Udongo wa Shamba Langu"}
@@ -810,6 +962,15 @@ export default function HomePage() {
           </>
         )}
       </main>
+
+      {/* ────────────────── LOCATION SWITCHER MODAL ────────────────── */}
+      <LocationSelectorModal
+        isOpen={locationModalOpen}
+        onClose={() => setLocationModalOpen(false)}
+        onLocationSelected={(loc) => {
+          fetchWeatherForLocation(loc.county, loc.latitude, loc.longitude);
+        }}
+      />
     </div>
   );
 }

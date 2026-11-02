@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useThemeLanguage } from "@/lib/context/ThemeLanguageContext";
 import UserAvatar from "@/components/ui/UserAvatar";
+import LocationPill from "@/components/ui/LocationPill";
 
 interface InstagramHeaderProps {
   variant?: "hero" | "glass" | "solid";
@@ -71,6 +72,13 @@ export default function InstagramHeader({
             </span>
           </div>
         </Link>
+
+        {/* Center: Location Pill (when enabled) */}
+        {showLocation && (
+          <div className="hidden sm:flex items-center">
+            <LocationPill compact={true} />
+          </div>
+        )}
 
         {/* Right Section: Language Toggle, Dark Mode Toggle & Profile Icon */}
         <div className="flex items-center gap-2 sm:gap-2.5">

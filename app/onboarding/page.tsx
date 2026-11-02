@@ -213,11 +213,14 @@ export default function OnboardingPage() {
     setLocationNotice(null);
 
     try {
-      const loc = await detectRealLocation();
+      const loc = await detectRealLocation({ forceFresh: true, timeoutMs: 15000 });
       setCounty(loc.county);
       setSubcounty(loc.subcounty || "");
       setLatitude(loc.latitude);
       setLongitude(loc.longitude);
+      if (loc.isCellularFallback) {
+        setLocationNotice("Estimated via cellular network. Please verify your exact county below.");
+      }
       // Auto advance to interactive map view
       setLocationSubStep("map");
     } catch {

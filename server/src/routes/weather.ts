@@ -102,7 +102,7 @@ const handleWeather = async (req: Request, res: Response): Promise<void> => {
   try {
     const countyParam = (req.query.county as string) || 'Uasin Gishu';
     const latParam = req.query.lat ? parseFloat(req.query.lat as string) : null;
-    const lngParam = req.query.lng ? parseFloat(req.query.lng as string) : null;
+    const lngParam = (req.query.lng || req.query.lon) ? parseFloat((req.query.lng || req.query.lon) as string) : null;
 
     const resolved = resolveCounty(countyParam);
     const lat = latParam ?? resolved.lat;
