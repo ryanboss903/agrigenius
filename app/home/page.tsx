@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { useThemeLanguage } from "@/lib/context/ThemeLanguageContext";
@@ -10,6 +10,7 @@ import { HomeSkeleton } from "@/components/ui/Skeleton";
 import InstagramHeader from "@/components/navigation/InstagramHeader";
 import LocationSelectorModal from "@/components/ui/LocationSelectorModal";
 import { getCropFallbackImage } from "@/lib/data/crops";
+import { detectRealLocation, saveCachedLocation, getCachedLocation } from "@/lib/utils/location";
 
 /* ─── Fallback data ──────────────────────────────────────────────── */
 
@@ -309,7 +310,7 @@ const ACTIONS = [
 /*  DASHBOARD                                                        */
 /* ═══════════════════════════════════════════════════════════════════ */
 export default function HomePage() {
-  const { user, token } = useAuth();
+  const { user, token, updateUser } = useAuth();
   const { t, language, toggleLanguage } = useThemeLanguage();
 
   const [weatherDays, setWeatherDays] = useState(WEATHER_FALLBACK);
@@ -328,6 +329,47 @@ export default function HomePage() {
     ((user as any)?.location ? `${(user as any).location}` : "") ||
     (user?.county ? `${user.county} County` : "Trans Nzoia, Kenya");
   const soilInfo = SOIL_REGIONAL_DATA[farmerCounty] || DEFAULT_SOIL;
+  const autoDetectRan = useRef(false);
+
+  /* ── Auto-detect GPS on page load (background, non-blocking) ── */
+  useEffect(() => {
+    if (autoDetectRan.current) return;
+    autoDetectRan.current = true;
+
+    const cached = getCachedLocation();
+    const STALE_MS = 5 * 60 * 1000; // 5 minutes
+    const isStale = !cached || !cached.timestamp || (Date.now() - cached.timestamp > STALE_MS);
+
+    // Only auto-detect if location is stale or missing
+    if (!isStale && cached?.county) return;
+
+    (async () => {
+      try {
+        const loc = await detectRealLocation({ forceFresh: true, timeoutMs: 12000 });
+        if (loc && loc.county) {
+          saveCachedLocation(loc);
+          // Update auth context so the whole app sees new location
+          if (updateUser) {
+            updateUser({
+              county: loc.county,
+              subcounty: loc.subcounty,
+              latitude: loc.latitude,
+              longitude: loc.longitude,
+            });
+          }
+          // Sync to backend if logged in
+          if (token) {
+            api.users.updateMe(
+              { county: loc.county, subcounty: loc.subcounty, latitude: loc.latitude, longitude: loc.longitude },
+              token
+            ).catch(() => {});
+          }
+        }
+      } catch {
+        // Silently fail — don't disturb the user
+      }
+    })();
+  }, []);
 
   /* ── Load weather dynamically for county & coordinates ───────── */
   const fetchWeatherForLocation = async (

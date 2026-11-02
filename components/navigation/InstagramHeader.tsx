@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import { useThemeLanguage } from "@/lib/context/ThemeLanguageContext";
 import UserAvatar from "@/components/ui/UserAvatar";
 import LocationPill from "@/components/ui/LocationPill";
+import { AgriGeniusWheatIcon } from "@/components/brand/AgriGeniusBrand";
 
 interface InstagramHeaderProps {
   variant?: "hero" | "glass" | "solid";
@@ -42,35 +43,25 @@ export default function InstagramHeader({
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
         {/* Left: Instagram-Inspired AgriGenius Brand Wordmark */}
+        {/* Left: Minimalist Wheat Stalk Icon & lowercase "agrigenius" Wordmark */}
         <Link
           href={isAuthenticated ? "/home" : "/splash"}
-          className="flex items-center gap-2.5 group shrink-0 active:scale-95 transition-transform"
+          className="flex items-center gap-2 group shrink-0 active:scale-95 transition-transform"
         >
-          {/* Unified AgriGenius Leaf Glyph */}
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#14532d] flex items-center justify-center text-white shadow-2xs group-hover:scale-105 transition-transform">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 22v-9" />
-              <path d="M12 13C12 7.5 7.5 7 7 7c0 5.5 5 6 5 6z" />
-              <path d="M12 10c0-4.5 4.5-5 5-5 0 4.5-5 5-5 5z" />
-            </svg>
-          </div>
+          {/* Standalone Wheat Icon — No background box */}
+          <AgriGeniusWheatIcon
+            size={34}
+            color={isHero ? "#ffffff" : "#2e7d5b"}
+            className="group-hover:scale-105 transition-transform"
+          />
 
-          <div className="flex items-center gap-1.5">
-            <span
-              className={`font-black tracking-tight text-lg sm:text-xl font-display ${brandTextColor}`}
-            >
-              AgriGenius
-            </span>
-          </div>
+          <span
+            className={`font-black tracking-tight text-xl sm:text-2xl font-display lowercase ${
+              isHero ? "text-white" : "text-[#2e7d5b] dark:text-emerald-400"
+            }`}
+          >
+            agrigenius
+          </span>
         </Link>
 
         {/* Center: Location Pill (when enabled) */}
