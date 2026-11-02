@@ -72,6 +72,9 @@ export default function EditProfilePage() {
 
       // Sync AuthContext with real DB-returned user
       updateUser(res.user);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("agrigenius:location-updated"));
+      }
       setSuccess(true);
       setTimeout(() => {
         router.push("/profile");
